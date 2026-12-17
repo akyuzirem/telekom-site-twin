@@ -1,0 +1,28 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Lint
+        run: npx biome ci . --diagnostic-level=error
+      - name: Typecheck
+        run: npx vue-tsc --noEmit
+      - name: Tests
+        run: npx playwright test
+      - name: Build
+        run: npx vite build

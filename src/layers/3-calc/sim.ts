@@ -1,0 +1,247 @@
+import { GENERATOR, RECTIFIER, ratings, rectifierEfficiency, type Site } from '../1-equipment'
+import { fuelLph, generatorLoadShare, inputKW } from './basics'
+import { cooling, ENVELOPE_W_PER_K } from './steady'
+
+// Layer 3 · Time-stepped simulation of a site through an outage, or of an off-grid site through days of generator
+// cycling. The model is a teaching model: one battery state of charge, one cabin temperature, an ATS with its timers
+// and a generator that starts, runs, cools down and stops. Every figure it uses comes from the equipment layer.
+
+export type Source = 'grid' | 'gen' | 'battery' | 'none'
+export type GenState = 'off' | 'starting' | 'running' | 'cooldown' | 'failed'
+
+export type Scenario = {
+  /** Length of the run, hours. */
+  hours: number
+  /** Clock hour at which the run starts (0–24). */
+  startHour: number
+  /** Outside temperature for a clock hour (0–24). */
+  outsideAt: (hour: number) => number
+  /** Grid loss on a grid-connected site, minutes from the start; null = no outage. */
+  outage: { startMin: number; durationMin: number } | null
+  generatorFails: boolean
+  /** Seconds the ATS waits before it starts the generator. */
+  atsStartDelayS: number
+  /** Minutes the grid must stay stable before the load goes back to it. */
+  retransferMin: number
+  /** Minutes the generator runs unloaded before it stops. */
+  cooldownMin: number
+  /** Off-grid cycling: start the generator at this state of charge, stop it at that one. */
+  genStartSoc: number
+  genStopSoc: number
+  /** State of charge at the start of the run. */
+  startSoc: number
+  /** Simulation step, seconds. */
+  stepS: number
+}
+
+export const DEFAULT_SCENARIO: Scenario = {
+  hours: 12, startHour: 14, outsideAt: () => 30, outage: { startMin: 30, durationMin: 240 }, generatorFails: false,
+  atsStartDelayS: 10, retransferMin: 5, cooldownMin: 5, genStartSoc: 0.3, genStopSoc: 0.9, startSoc: 1, stepS: 30,
+}
+
+export type Sample = {
+  min: number; gridOn: boolean; soc: number; source: Source; gen: GenState; genLoadShare: number; cabinC: number; outsideC: number
+  siteUp: boolean; shed: boolean; loadKW: number; pvKW: number; busV: number; batteryKW: number
+  /** Which cooler is running: the compressor, the exchanger fans, or none. */
+  cooler: 'klima' | 'esanjor' | 'yok'
+}
+export type SimEvent = { min: number; kind: 'grid' | 'ats' | 'gen' | 'battery' | 'site' | 'cooling'; text: string }
+export type SimResult = {
+  samples: Sample[]; events: SimEvent[]
+  siteDownMin: number | null; shedMin: number | null; genRunH: number; genStarts: number; fuelL: number; genMeanLoadShare: number
+  minSoc: number; maxCabinC: number; equivalentCycles: number; pvKWh: number
+}
+
+/** Thermal mass of the cabin with its equipment and batteries, J/K (representative). */
+const CABIN_HEAT_CAPACITY = 600_000
+/** The first low voltage disconnect sheds the non-critical load this far (as a share of the usable range) above the
+ * final disconnect. */
+const SHED_SHARE = 0.15
+/** Resting voltage of a full string above its nominal voltage, V (representative). */
+const REST_ABOVE_NOMINAL_V = 2.4
+/** How hard the cooler's thermostat pulls the cabin back to its setpoint, W per kelvin of error (representative). */
+const THERMOSTAT_W_PER_K = 400
+/** Hours of daylight output of a PV array: a sine from 06:00 to 18:00. */
+const sun = (hour: number) => Math.max(0, Math.sin((Math.PI * (hour - 6)) / 12))
+
+export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
+  const sc: Scenario = { ...DEFAULT_SCENARIO, ...input }
+  const r = ratings(site)
+  const m = r.model
+  const capacityKWh = r.nameplateKWh * site.battery.soh
+  const socMin = 1 - m.usableDoD
+  const shedSoc = socMin + SHED_SHARE * m.usableDoD
+  const stepH = sc.stepS / 3600
+  const steps = Math.round((sc.hours * 3600) / sc.stepS)
+  const oneWay = Math.sqrt(m.rte)
+  const chargeLimitKW = (m.maxChargeC * r.ah * m.floatV) / 1000
+  const installedKW = site.rectifier.modules * RECTIFIER.moduleKW
+  const c = site.cooling
+  const exchanger = c.type !== 'klima' ? c.exchangerWPerK : 0
+
+  let soc = Math.min(1, Math.max(socMin, sc.startSoc))
+  // The cabin starts where its cooling holds it before anything happens.
+  const startOutsideC = sc.outsideAt(sc.startHour)
+  const startHeatW = site.dcLoadKW * site.cabinHeatShare * 1000 * 1.06 + site.solarGainW * sun(sc.startHour)
+  let cabinC = cooling(site, startHeatW, startOutsideC, site.gridConnected).cabinC
+  let source: Source = site.gridConnected ? 'grid' : 'battery'
+  let gen: GenState = 'off'
+  let genTimerS = 0
+  let gridLostS = 0
+  let gridBackS = 0
+  let siteUp = true
+  let shed = false
+  let siteDownMin: number | null = null
+  let shedMin: number | null = null
+  let genRunH = 0
+  let genStarts = 0
+  let fuelL = 0
+  let genLoadSum = 0
+  let dischargeKWh = 0
+  let pvKWh = 0
+  let minSoc = soc
+  let maxCabinC = cabinC
+  let klimaOn = false
+  const samples: Sample[] = []
+  const events: SimEvent[] = []
+  const note = (min: number, kind: SimEvent['kind'], text: string) => events.push({ min, kind, text })
+
+  for (let i = 0; i <= steps; i++) {
+    const min = (i * sc.stepS) / 60
+    const hour = (sc.startHour + min / 60) % 24
+    const outsideC = sc.outsideAt(hour)
+    const inOutage = sc.outage !== null && min >= sc.outage.startMin && min < sc.outage.startMin + sc.outage.durationMin
+    const gridOn = site.gridConnected && !inOutage
+
+    // Grid and ATS timers.
+    if (site.gridConnected) {
+      if (!gridOn) {
+        if (gridLostS === 0) note(min, 'grid', 'Şebeke kesildi. Akü yükü kesintisiz devraldı.')
+        gridLostS += sc.stepS
+        gridBackS = 0
+      } else if (gridLostS > 0) {
+        if (gridBackS === 0) note(min, 'grid', 'Şebeke geri geldi. ATS kararlılığı izliyor.')
+        gridBackS += sc.stepS
+      }
+    }
+
+    // Generator state machine.
+    const wantGen = site.generator.installed && (site.gridConnected
+      ? !gridOn && gridLostS >= sc.atsStartDelayS
+      : gen === 'running' || gen === 'starting' ? soc < sc.genStopSoc : soc <= sc.genStartSoc)
+    if (gen === 'off' && wantGen) {
+      gen = 'starting'; genTimerS = 0; genStarts++
+      note(min, 'ats', site.gridConnected ? 'ATS jeneratörü çalıştırdı.' : `Akü %${Math.round(soc * 100)}: jeneratör çalıştırıldı.`)
+    } else if (gen === 'starting') {
+      genTimerS += sc.stepS
+      if (genTimerS >= GENERATOR.startS) {
+        if (sc.generatorFails) { gen = 'failed'; note(min, 'gen', 'Jeneratör çalışmadı! Saha aküyle kaldı.') }
+        else { gen = 'running'; note(min, 'gen', 'Jeneratör yükü aldı; redresör aküyü de şarj ediyor.') }
+      }
+    } else if (gen === 'running') {
+      const back = site.gridConnected && gridOn && gridBackS >= sc.retransferMin * 60
+      const full = !site.gridConnected && soc >= sc.genStopSoc
+      if (back || full) {
+        gen = 'cooldown'; genTimerS = 0
+        note(min, 'ats', back ? 'Yük şebekeye aktarıldı. Jeneratör soğumaya geçti.' : `Akü %${Math.round(soc * 100)}: jeneratör durduruluyor, soğumaya geçti.`)
+      }
+    } else if (gen === 'cooldown') {
+      genTimerS += sc.stepS
+      if (genTimerS >= sc.cooldownMin * 60) { gen = 'off'; note(min, 'gen', 'Jeneratör soğudu ve durdu.') }
+    }
+    if (site.gridConnected && gridOn && gridBackS >= sc.retransferMin * 60) { gridLostS = 0; gridBackS = 0 }
+
+    const genSupplies = gen === 'running'
+    const acOn = (site.gridConnected && gridOn && (gridLostS === 0 || gen !== 'running')) || genSupplies
+    source = !siteUp ? 'none' : genSupplies ? 'gen' : site.gridConnected && gridOn ? 'grid' : 'battery'
+
+    // DC side: load, sun, battery.
+    const fansKW = exchanger > 0 && siteUp ? c.fanKW : 0
+    const loadKW = siteUp ? site.dcLoadKW * (shed ? 1 - site.sheddableShare : 1) + fansKW : 0
+    const pvKW = site.pvKWp * 0.8 * sun(hour)
+    let batteryKW = 0
+    let rectDcKW = 0
+    if (acOn) {
+      let room = (site.rectifier.modules - 1) * RECTIFIER.moduleKW - Math.max(0, loadKW - pvKW)
+      if (genSupplies) {
+        const klimaKWnow = klimaOn ? Math.min(c.klimaKW, 4) / c.cop : 0
+        const genRoomKW = r.generatorKW - klimaKWnow
+        room = Math.min(room, genRoomKW * rectifierEfficiency(0.5) - Math.max(0, loadKW - pvKW))
+      }
+      const taper = soc > 0.9 ? Math.max(0, (1 - soc) / 0.1) : 1
+      const cold = m.minChargeC !== null && cabinC < m.minChargeC
+      const chargeKW = cold ? 0 : Math.max(0, Math.min(chargeLimitKW * taper, room + pvKW))
+      batteryKW = soc >= 0.999 ? 0 : chargeKW
+      rectDcKW = Math.max(0, loadKW + batteryKW - pvKW)
+    } else {
+      batteryKW = pvKW - loadKW
+      if (batteryKW > 0) batteryKW = Math.min(batteryKW, chargeLimitKW)
+    }
+    if (batteryKW >= 0) soc += (batteryKW * stepH * oneWay) / capacityKWh
+    else { soc += (batteryKW * stepH) / oneWay / capacityKWh; dischargeKWh += -batteryKW * stepH }
+    soc = Math.min(1, soc)
+    pvKWh += Math.min(pvKW, loadKW + Math.max(0, batteryKW)) * stepH
+
+    // Low voltage disconnect: shed the non-critical load first, then the whole site.
+    if (!shed && siteUp && soc <= shedSoc && !acOn) { shed = true; shedMin ??= min; note(min, 'battery', 'LVD-1: kritik olmayan yükler ayrıldı.') }
+    if (siteUp && soc <= socMin && !acOn) {
+      siteUp = false; siteDownMin ??= min; soc = socMin
+      note(min, 'site', 'LVD-2: akü sınıra indi, saha servis dışı kaldı.')
+    }
+    if (acOn && !siteUp) { siteUp = true; note(min, 'site', 'Güç geri geldi, saha yeniden açıldı.') }
+    if (acOn && shed && soc > shedSoc + 0.05) { shed = false; note(min, 'battery', 'Kritik olmayan yükler geri bağlandı.') }
+
+    // Cabin heat balance.
+    const effNow = rectifierEfficiency(rectDcKW / installedKW)
+    const rectLossKW = acOn ? inputKW(rectDcKW, effNow) - rectDcKW : 0
+    const solarW = site.solarGainW * sun(hour)
+    const heatW = (siteUp ? site.dcLoadKW * site.cabinHeatShare * 1000 : 0) + rectLossKW * 1000 + solarW
+    const canKlima = c.type !== 'esanjor' && c.klimaKW > 0 && acOn
+    const freeFitsC = outsideC + heatW / (exchanger + ENVELOPE_W_PER_K)
+    const wantKlima = canKlima && cabinC > c.setpointC - 0.5 && (c.type === 'klima' || freeFitsC > c.setpointC)
+    if (wantKlima !== klimaOn && c.type !== 'esanjor') {
+      if (!wantKlima && klimaOn && !acOn) note(min, 'cooling', 'Klima durdu: AC yok. Kabin ısınmaya başladı.')
+      klimaOn = wantKlima
+    }
+    const exchangerOn = exchanger > 0 && siteUp && !(klimaOn && c.type === 'hibrit')
+    let removedW = ENVELOPE_W_PER_K * (cabinC - outsideC) + (exchangerOn ? exchanger * Math.max(0, cabinC - outsideC) : 0)
+    if (klimaOn) removedW += Math.min(c.klimaKW * 1000, Math.max(0, heatW - ENVELOPE_W_PER_K * (cabinC - outsideC)) + THERMOSTAT_W_PER_K * (cabinC - c.setpointC + 0.5))
+    cabinC += ((heatW - removedW) * sc.stepS) / CABIN_HEAT_CAPACITY
+
+    // Generator bookkeeping.
+    let genLoadShare = 0
+    if (genSupplies) {
+      const outKW = inputKW(rectDcKW, effNow) + (klimaOn ? Math.min(c.klimaKW, heatW / 1000 + 0.5) / c.cop : 0)
+      genLoadShare = generatorLoadShare(outKW, site.generator.kva)
+      genRunH += stepH; genLoadSum += genLoadShare * stepH; fuelL += fuelLph(r.generatorKW, outKW) * stepH
+    } else if (gen === 'cooldown') {
+      genRunH += stepH; fuelL += fuelLph(r.generatorKW, 0) * stepH
+    }
+
+    minSoc = Math.min(minSoc, soc)
+    maxCabinC = Math.max(maxCabinC, cabinC)
+    const frac = Math.max(0, (soc - socMin) / (1 - socMin))
+    const restV = m.cellV * m.cellsPerString + REST_ABOVE_NOMINAL_V
+    const busV = acOn ? m.floatV : siteUp ? m.lvdV + (restV - m.lvdV) * Math.sqrt(frac) : 0
+    if (i % Math.max(1, Math.round(300 / sc.stepS)) === 0) {
+      const cooler = klimaOn ? 'klima' : exchangerOn ? 'esanjor' : 'yok'
+      samples.push({ min, gridOn, soc, source, gen, genLoadShare, cabinC, outsideC, siteUp, shed, loadKW, pvKW, busV, batteryKW, cooler })
+    }
+  }
+
+  return {
+    samples, events, siteDownMin, shedMin, genRunH, genStarts, fuelL,
+    genMeanLoadShare: genRunH > 0 ? genLoadSum / genRunH : 0,
+    minSoc, maxCabinC, equivalentCycles: dischargeKWh / (capacityKWh * m.usableDoD), pvKWh,
+  }
+}
+
+/** The state of the run at a minute: the nearest sample at or before it, for playing a result back. */
+export function sampleAt(result: SimResult, minute: number): Sample {
+  let pick = result.samples[0]
+  for (const s of result.samples) {
+    if (s.min > minute) break
+    pick = s
+  }
+  return pick
+}

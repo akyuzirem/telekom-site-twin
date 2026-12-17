@@ -1,0 +1,25 @@
+{
+  "name": "telekom-site-twin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Öğrenme odaklı telekom saha enerji ikizi: ekipman, saha, hesap, 2D saha ve kavramlar.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "playwright test",
+    "check": "biome check . && vue-tsc --noEmit && playwright test"
+  },
+  "dependencies": {
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "@vitejs/plugin-vue": "5.2.4",
+    "typescript": "5.7.3",
+    "vite": "6.4.6",
+    "vue-tsc": "2.2.12"
+  }
+}
