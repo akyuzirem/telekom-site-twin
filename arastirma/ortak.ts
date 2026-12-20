@@ -72,10 +72,10 @@ export function ruralSite(layout: Layout, chemistry: 'vrla' | 'lfp'): Site {
 
 export type Run = { day: number; hour: number; outsideC: number; heatMin: number | null; batteryMin: number | null; shedMin: number | null }
 
-/** An outage starting every START_EVERY_H hours of the year, each followed for RUN_H hours. */
-export function runs(s: Site, temps: number[], extra: Partial<Scenario> = {}): Run[] {
+/** An outage starting every START_EVERY_H hours of the year (or every `everyH`), each followed for RUN_H hours. */
+export function runs(s: Site, temps: number[], extra: Partial<Scenario> = {}, everyH = START_EVERY_H): Run[] {
   const out: Run[] = []
-  for (let at = 0; at + RUN_H + 1 < temps.length; at += START_EVERY_H) {
+  for (let at = 0; at + RUN_H + 1 < temps.length; at += everyH) {
     const startHour = at % 24
     const outsideAt = (hour: number) => {
       const i = at + ((hour - startHour + 24) % 24)
