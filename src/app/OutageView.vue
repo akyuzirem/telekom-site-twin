@@ -3,8 +3,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { clock, duration, number } from '../format'
 import { t } from '../i18n'
 import Icon from '../Icon.vue'
-import { BATTERIES } from '../layers/1-equipment'
-import { sampleAt, simulate } from '../layers/3-calc'
+import { BATTERIES, EQUIPMENT_AIR_C } from '../layers/1-equipment'
+import { type Scenario, sampleAt, simulate } from '../layers/3-calc'
 import { SiteScene, TimeChart } from '../layers/4-scene'
 import { outsideAt, snap, store } from './store'
 
@@ -13,6 +13,8 @@ import { outsideAt, snap, store } from './store'
 const s = computed(() => store.site)
 const outageH = ref(4)
 const genFails = ref(false)
+// When the non-critical load is shed on battery; the research study (arastirma/yuk_ayirma.ts) compares the three.
+const shedOn = ref<Scenario['shedOn']>('lvd')
 const days = ref(2)
 const startSoc = ref(0.3)
 const stopSoc = ref(0.9)
@@ -24,11 +26,11 @@ const startHour = computed(() => (s.value.gridConnected ? (store.hour + 23.5) % 
 const result = computed(() => s.value.gridConnected
   ? simulate(s.value, {
     hours: 0.5 + outageH.value + 2, startHour: startHour.value, outsideAt, outage: { startMin: 30, durationMin: outageH.value * 60 },
-    generatorFails: genFails.value, startSoc: 1,
+    generatorFails: genFails.value, startSoc: 1, shedOn: shedOn.value,
   })
   : simulate(s.value, {
     hours: days.value * 24, startHour: startHour.value, outsideAt, outage: null, generatorFails: genFails.value,
-    startSoc: 0.85, genStartSoc: startSoc.value, genStopSoc: stopSoc.value,
+    startSoc: 0.85, genStartSoc: startSoc.value, genStopSoc: stopSoc.value, shedOn: shedOn.value,
   }))
 const end = computed(() => result.value.samples.at(-1)?.min ?? 0)
 const sample = computed(() => sampleAt(result.value, minute.value))
@@ -62,6 +64,7 @@ const summary = computed(() => {
   const r = result.value
   return {
     down: r.siteDownMin === null ? null : r.siteDownMin - (s.value.gridConnected ? 30 : 0),
+    overheat: r.overheatMin === null ? null : r.overheatMin - (s.value.gridConnected ? 30 : 0),
     genRunH: r.genRunH, fuelL: r.fuelL, maxCabinC: r.maxCabinC, minSoc: r.minSoc, load: r.genMeanLoadShare, starts: r.genStarts,
   }
 })
@@ -83,6 +86,11 @@ const summary = computed(() => {
           <label><span>{{ t('Jeneratörü çalıştır') }}<output>%{{ number(startSoc * 100, 0) }}</output></span><input v-model.number="startSoc" type="range" min="0.15" max="0.6" step="0.05"></label>
           <label><span>{{ t('Jeneratörü durdur') }}<output>%{{ number(stopSoc * 100, 0) }}</output></span><input v-model.number="stopSoc" type="range" min="0.65" max="1" step="0.05"></label>
         </template>
+        <label>{{ t('Kritik olmayan yükü ayır') }}<select v-model="shedOn">
+          <option value="lvd">{{ t('Akü azalınca (LVD-1)') }}</option>
+          <option value="heat">{{ t('Kabin 40 °C olunca') }}</option>
+          <option value="outage">{{ t('Kesinti başlar başlamaz') }}</option>
+        </select></label>
         <label class="check"><input v-model="genFails" type="checkbox" :disabled="!s.generator.installed">{{ t('Jeneratör arızalı (çalışmayacak)') }}</label>
         <p class="note">{{ t('Başlangıç saati {h}:00, dış sıcaklık iklim ve aya göre değişir (Simülasyon sayfası).', { h: store.hour }) }}</p>
       </fieldset>
@@ -100,6 +108,7 @@ const summary = computed(() => {
         <legend>{{ t('Sonuç') }}</legend>
         <dl class="summary">
           <dt>{{ t('Saha') }}</dt><dd :class="{ bad: summary.down !== null }">{{ summary.down === null ? t('hiç düşmedi') : t('{d} sonra düştü', { d: duration(summary.down / 60) }) }}</dd>
+          <dt>{{ t('Cihaz sınırı (45 °C)') }}</dt><dd :class="{ bad: summary.overheat !== null }">{{ summary.overheat === null ? t('aşılmadı') : t('{d} sonra aşıldı', { d: duration(summary.overheat / 60) }) }}</dd>
           <dt>{{ t('Kâğıttaki otonomi') }}</dt><dd>{{ duration(snap.paperAutonomyH) }}</dd>
           <dt>{{ t('En düşük doluluk') }}</dt><dd>%{{ number(summary.minSoc * 100, 0) }}</dd>
           <dt>{{ t('En sıcak kabin') }}</dt><dd :class="{ bad: summary.maxCabinC > model.maxOperatingC }">{{ number(summary.maxCabinC, 1) }}°C</dd>
@@ -118,7 +127,8 @@ const summary = computed(() => {
           :start-hour="startHour" :cursor="minute" :bands="outageBand"
           :refs="s.gridConnected ? [{ value: socMin * 100, label: t('LVD-2: saha düşer') }] : [{ value: startSoc * 100, label: t('çalıştır') }, { value: stopSoc * 100, label: t('durdur') }]"/>
         <TimeChart :title="t('Kabin sıcaklığı')" :minutes="minutes" :values="result.samples.map((x) => x.cabinC)" :min="0" :max="60" unit="°C" color="var(--danger)"
-          :start-hour="startHour" :cursor="minute" :bands="outageBand" :refs="[{ value: model.maxOperatingC, label: t('akü sınırı {c}°C', { c: model.maxOperatingC }) }]"/>
+          :start-hour="startHour" :cursor="minute" :bands="outageBand" :refs="[{ value: model.maxOperatingC, label: t('akü sınırı {c}°C', { c: model.maxOperatingC }) },
+            { value: EQUIPMENT_AIR_C.exceptionalHigh, label: t('cihaz sınırı {c}°C (ETSI sınıf 3.1)', { c: EQUIPMENT_AIR_C.exceptionalHigh }), end: true }]"/>
         <TimeChart v-if="s.generator.installed" :title="t('Jeneratör yükü')" :minutes="minutes" :values="result.samples.map((x) => x.genLoadShare * 100)" :min="0" :max="100" unit="%"
           color="var(--flow-gen)" :start-hour="startHour" :cursor="minute" :bands="outageBand" :refs="[{ value: 30, label: t('%30 altı: wet stacking') }]"/>
       </div>
