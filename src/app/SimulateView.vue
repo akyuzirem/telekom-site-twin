@@ -47,7 +47,7 @@ const setCooling = (type: CoolingType) => {
         </fieldset>
         <label><span>{{ t('Dizi kapasitesi') }}<output>{{ s.battery.ahPerString }} Ah</output></span><input v-model.number="store.site.battery.ahPerString" type="range" min="50" max="400" step="50"></label>
         <label><span>{{ t('Paralel dizi') }}<output>{{ s.battery.strings }}</output></span><input v-model.number="store.site.battery.strings" type="range" min="1" max="4"></label>
-        <label><span>{{ t('Sağlık (SoH)') }}<output>%{{ pct(s.battery.soh) }}</output></span><input v-model.number="store.site.battery.soh" type="range" min="0.4" max="1" step="0.05"></label>
+        <label><span>{{ t('Sağlık (SoH)') }}<output>%{{ pct(s.battery.soh) }}</output></span><input v-model.number="store.site.battery.soh" type="range" min="0.1" max="1" step="0.05"></label>
       </fieldset>
       <fieldset>
         <legend>{{ t('Redresör') }}</legend>
