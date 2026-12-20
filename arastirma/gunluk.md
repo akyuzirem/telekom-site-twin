@@ -56,6 +56,26 @@ Bunlar gerçek 2024 sıcaklıklarıyla birleştirildi. Jeneratörsüz bir kesint
 
 Sıradaki adım, bunu telekom-site-twin'in zamanlı simülasyonuyla (akü SoC'si, LVD, eşanjör fanı) birlikte yapmak.
 
+## 5. Belgeler okundu: varsayımlar sağlam çıktı
+
+Çalışma ortamına dört siteye erişim izni eklendi. Ardından ilk hesaptaki üç yer tutucu, birincil kaynaklarla kontrol edildi.
+
+- **45 °C nereden geliyor?** ETSI EN 300 019-1-3 (V2.4.1, Tablo 1), sıcaklığı kontrol edilen yerler (sınıf 3.1) için normal çalışmayı +5…+40 °C olarak tanımlar. Standardın notu açık: *"İstisnai koşullar, sıcaklık kontrol sisteminin arızasından sonra oluşabilir."* Bu istisnai durum için üst sınır **+45 °C**. Yani ilk hesapta yer tutucu olarak seçtiğimiz değer, standardın tam olarak "soğutma durdu" durumu için verdiği sınır çıktı. Gerçek cihazın kapanma sıcaklığı üreticiye göre değişir; 45 °C, standardın garanti ettiği dayanım sınırıdır.
+- **Kabin parametreleri uydurma mı?** Petraglia ve arkadaşlarının *Energy* dergisinde yayımladığı çalışma (2015, cilt 89, s. 75–83), İtalya'da gerçek bir baz istasyonu kabininin ısıl modelini kurup ölçümle doğrulamış. Makaledeki değerler şöyle:
+  - duvarlar 30 m² × 0,7 W/m²K ≈ **21 W/K**,
+  - cihaz ve iç yapının ısıl kütlesi yaklaşık **600 kg hava eşdeğeri**, yani yaklaşık 600 kJ/K.
+
+  telekom-site-twin'deki değerler 20 W/K ve 600 kJ/K. Yani ikizin kabin modeli, ölçümle doğrulanmış yayımlanmış bir modelle aynı büyüklükte. Makaledeki kabinde cihaz ısısı 3000 W; bizim kırsal şablonda içeride kalan ısı yaklaşık 1500 W. Dolayısıyla bizim sonuçlarımız ısınma hızı açısından iyimser tarafta.
+- **Türkiye'de kesintiler ne kadar sürüyor?** TEDAŞ'ın 2024 Dağıtım Sektörü Raporu (Şekil 13–16) Türkiye için 2024 değerlerini veriyor:
+  - **bildirimsiz** kesinti: kullanıcı başına yılda **1099 dakika**, **17,8 kez**,
+  - **bildirimli** kesinti: yılda **721 dakika**, **3,37 kez**.
+
+  Buradan ortalama süreler çıkıyor: bildirimsiz bir kesinti ortalama **~62 dakika**, bildirimli bir kesinti ortalama **~3,6 saat** sürüyor. Aynı rapordaki karşılaştırmaya göre Türkiye'nin bildirimsiz kesinti süresi, raporda yer alan Avrupa ülkelerinin hepsinden yüksek. Ancak Avrupa değerleri 2018'e ait, yani bu bir yıl karşılaştırması değil.
+
+**Bu adımın sonucu:** Ortalama bildirimli kesinti (3,6 saat), ilk hesapta sıcak bölgelerde DC eşanjörlü kabinin temmuzda 45 °C'ye ulaşma süresiyle (3,5–4,1 saat) aynı büyüklükte. Yani bu sınır uç bir senaryo değil: Türkiye'deki *sıradan* bir bildirimli kesintinin süresine denk düşüyor.
+
+**Hâlâ eksik olan:** Dağıtım bölgesi bazında kesinti verisi (ELDER raporu; sitesi farklı bir adresten açılıyor) ve kesinti sürelerinin dağılımı. Ortalamalar elimizde, dağılım yok. Monte Carlo'da bunun için varsayılan bir dağılım kullanılacak ve bu açıkça yazılacak.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
@@ -75,8 +95,9 @@ Sıradaki adım, bunu telekom-site-twin'in zamanlı simülasyonuyla (akü SoC'si
 - Akü ve sıcaklık:
   - [Schneider SSS](https://www.se.com/us/en/faqs/FA158934/)
   - [Vertiv/Battcon](https://www.vertiv.com/48e149/globalassets/documents/battcon-static-assets/2004/accelerated-life-testing--does-it-satisfy-vrla-user-and-designer-needs.pdf)
-- Kesinti istatistikleri (okunacak):
-  - [TEDAŞ 2024 sektör raporu](https://www.tedas.gov.tr/FileUpload/MediaFolder/ff204253-90d1-4560-8946-cdc529dceff2.pdf)
-  - [ELDER 2024 sektör raporu](https://www.elder.org.tr/Webkontrol/IcerikYonetimi/Dosyalar/elder-elektrik-dagitim-sektor-raporu-2024_icerik_g815_bP1PYyGN.pdf)
-- Ortam sınıfları (okunacak): [ETSI EN 300 019-1-3](https://www.etsi.org/deliver/etsi_EN/300001_300099/3000190103/02.04.01_60/en_3000190103v020401p.pdf)
+- Kesinti istatistikleri:
+  - [TEDAŞ 2024 Türkiye Elektrik Dağıtım Sektörü Raporu](https://www.tedas.gov.tr/FileUpload/MediaFolder/ff204253-90d1-4560-8946-cdc529dceff2.pdf), Şekil 13–16
+  - [ELDER 2024 sektör raporu](https://www.elder.org.tr/Webkontrol/IcerikYonetimi/Dosyalar/elder-elektrik-dagitim-sektor-raporu-2024_icerik_g815_bP1PYyGN.pdf) (henüz okunmadı)
+- Ortam sınıfları: [ETSI EN 300 019-1-3 V2.4.1](https://www.etsi.org/deliver/etsi_EN/300001_300099/3000190103/02.04.01_60/en_3000190103v020401p.pdf), Tablo 1 ve Şekil 1'in notu
+- Kabin ısıl modeli: A. Petraglia, A. Spagnuolo, C. Vetromile, A. D'Onofrio, C. Lubritto, "Heat flows and energetic behavior of a telecommunication radio base station", *Energy* 89 (2015) 75–83, [doi:10.1016/j.energy.2015.07.044](http://dx.doi.org/10.1016/j.energy.2015.07.044), [arXiv:1509.01197](https://arxiv.org/abs/1509.01197)
 - İklim verisi: [NOAA ISD (AWS açık veri)](https://registry.opendata.aws/noaa-isd/)

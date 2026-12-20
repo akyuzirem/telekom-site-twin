@@ -29,8 +29,10 @@ Bu çalışma iki soruya cevap arar. Hangi iklimde, hangi kesinti süresinde, ha
 | Veri | Kaynak | Durum |
 |---|---|---|
 | Saatlik dış sıcaklık, Türkiye istasyonları | NOAA ISD-lite (AWS açık veri, `noaa-isd-pds`) | ✅ Erişildi: 2024, Antalya, Diyarbakır, Ankara, Erzurum |
-| Bölgesel kesinti süresi ve sıklığı (OKSÜRE/SAIDI, OKSIK/SAIFI) | TEDAŞ Dağıtım Sektörü Raporu 2024, ELDER Sektör Raporu 2024, EPDK | ⏳ Raporlar var, bu ortamdan indirilemedi |
-| Cihaz çalışma sıcaklığı sınıfları | ETSI EN 300 019-1-3, Tablo 1 | ⏳ Bu ortamdan indirilemedi; ilk hesapta 45 °C yer tutucu |
+| Türkiye geneli kesinti süresi ve sıklığı (OKSÜRE/SAIDI, OKSIK/SAIFI), 2024 | TEDAŞ 2024 Dağıtım Sektörü Raporu, Şekil 13–16 | ✅ Bildirimsiz 1099 dk/yıl, 17,8 kesinti/yıl; bildirimli 721 dk/yıl, 3,37 kesinti/yıl |
+| Dağıtım bölgesi bazında kesinti | ELDER Sektör Raporu 2024, EPDK | ⏳ Bu ortamdan indirilemedi |
+| Cihaz çalışma sıcaklığı sınıfları | ETSI EN 300 019-1-3 V2.4.1, Tablo 1 | ✅ Sınıf 3.1 normal +5…+40 °C; soğutma arızasından sonraki "istisnai" durumda (3.1E) −5…+45 °C |
+| Kabin ısıl parametreleri | Petraglia vd., *Energy* 89 (2015) 75–83 | ✅ Duvar 30 m² × 0,7 W/m²K ≈ 21 W/K; ısıl kütle ≈ 600 kg hava eşdeğeri. İkizdeki 20 W/K ve 600 kJ/K ile uyumlu. |
 | Kabin ve akü modeli | telekom-site-twin (bu depo), bess-twin (LFP hücre ve yaşlanma) | ✅ |
 
 ## Yöntem (plan)
@@ -63,7 +65,7 @@ Bu çalışma iki soruya cevap arar. Hangi iklimde, hangi kesinti süresinde, ha
 - Yani sıcak bölgelerde sahayı akü değil sıcaklık düşürüyor olabilir.
 
 **Sınırlılıklar:**
-- Parametreler temsilîdir: kabin ısıl kütlesi, zarf iletkenliği, cihaz ısısı.
-- 45 °C bir yer tutucudur.
+- Kabin ısıl kütlesi ve zarf iletkenliği yayımlanmış ve ölçümle doğrulanmış bir modelle uyumlu, ama tek bir sahaya aittir. Cihaz ısısı temsilîdir.
+- 45 °C, ETSI'nin soğutma arızası sonrası için verdiği istisnai üst sınırdır. Gerçek cihazın kapanma sıcaklığı üreticiye göre değişir.
 - Otonomi sabit 4 saat alındı; eşanjör fanının aküden çektiği enerji henüz hesaba katılmadı.
 - Ölçümle doğrulanmadı.

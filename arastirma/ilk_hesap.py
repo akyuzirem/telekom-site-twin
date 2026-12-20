@@ -5,14 +5,14 @@ import numpy as np
 
 ISD = "https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/2024/{}-99999-2024.gz"
 
-C = 600_000.0            # J/K, twin's cabin heat capacity (representative)
-ENV = 20.0               # W/K, closed-cabin envelope (twin)
+C = 600_000.0            # J/K, twin's cabin heat capacity; Petraglia et al. 2015 model ~600 kg air equivalent
+ENV = 20.0               # W/K, closed-cabin envelope (twin); Petraglia et al. 2015: 30 m2 x 0.7 W/m2K = 21 W/K
 EXCH = 80.0              # W/K, DC heat exchanger of the 'kirsal' template
 HEAT = 3000 * 0.45 + 150 # W, cabin share of 3 kW DC load + rectifier loss (approx.)
 SUN = 300.0              # W midday solar gain (twin)
 START = 25.0             # cabin at the A/C setpoint when the grid goes
 AUTONOMY_H = 4.0         # placeholder battery autonomy for comparison
-LIMIT_C = 45.0           # placeholder equipment limit; to be checked against ETSI EN 300 019-1-3
+LIMIT_C = 45.0           # ETSI EN 300 019-1-3 V2.4.1 Table 1: class 3.1 'exceptional' high, after cooling fails
 
 def temps(station):
     raw = urllib.request.urlopen(ISD.format(station)).read()
