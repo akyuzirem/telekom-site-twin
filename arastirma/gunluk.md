@@ -234,6 +234,28 @@ Modeldeki birçok değer ölçülmedi, seçildi. Bir bilimsel çalışmanın ver
 - **Gerekçe:** Isınma hızı, LFP'nin mi fanın mı işe yarayacağını belirliyor. Hızlı ısınan kabinde fan, yavaş ısınan kabinde akü.
 - **Risk ve önlemi:** Aralıklar ölçümden değil yargıdan. Birkaç sahadan kesinti sırasında kabin sıcaklığı kaydı alınırsa aralıklar daralır.
 
+## 14. UPS aküsü: BESS ikiziyle
+
+Veri merkezi çalışması fan ve pompaları UPS'e almayı önermişti. Bu adımda bunun aküde neye mal olacağını ve kaç dakika akünün gerçekten işe yaradığını hesapladık.
+
+**Ne yaptık?**
+- *İşe yarayan dakika:* Jeneratörün hiç gelmediği en kötü durumu salon modelinde koşturduk. Soğutucu duruyor, fan ve pompalar UPS'te, salonu yalnız depodaki soğuk su soğutuyor. Depo hacmini 0'dan 40 m³'e kadar değiştirip salonun kaç dakikada 32 °C'yi aştığını ölçtük.
+- *LFP, BESS ikiziyle:* bess-twin'in hücre modelini (açık devre gerilimi, iç direnç, RC çiftleri, ısınma, BMS sınırları) telekom deposundan çağırdık. UPS'e uygun yüksek akımlı bir LFP hücresi tanımladık. Hücreyi ömür sonundaki haliyle (kapasite %80, direnç +%40) sabit güçte boşalttık ve 2, 5, 10, 15, 30 dakika için gereken aküyü bulduk.
+- *VRLA:* İlk denemede Peukert yasasıyla hesapladık. Bu yasa kısa, yüksek akımlı boşalmada güvenilir değil ve VRLA'yı olduğundan küçük gösteriyordu. Bu yüzden onun yerine gerçek bir UPS bloğunun yayımlanmış sabit güç tablosunu kullandık.
+- *Ömür:* Akü odası 20–35 °C. VRLA için ikizin kuralını, LFP için hem ikizin kuralını hem bess-twin'in yaşlanma modelini kullandık; 15 yılda kaç takım akü gerektiğini saydık.
+
+**Ne bulduk?**
+- Fan ve pompalar UPS'te değilse depo 40 m³ bile olsa salon 27 saniyede sınırı aşıyor. Akünün dakikaları soğutmaya yaramıyor.
+- Fan ve pompalar UPS'teyken akünün işe yarayan süresini depo belirliyor: 2,3 m³ → 4,2 dk, 5 m³ → 7,8 dk, 10 m³ → 14 dk. Akü ve depo birlikte boyutlandırılmalı.
+- Fan ve pompaları taşımanın bedeli %10: 5 dakikalık UPS'te 22 VRLA bloğu (yaklaşık 1 ton) ya da 30 kWh LFP.
+- LFP kısa sürelerde akımla sınırlı. Bu yüzden 5 dakika için alınan LFP 10 dakikaya neredeyse ek maliyetsiz yetiyor. VRLA'da her dakika ek blok demek.
+- Akü odası 25 °C'den 30 °C'ye çıkınca VRLA 15 yılda 2 yerine 3 takım oluyor. LFP 25 °C'de 15 yılı tek takımla çıkarıyor.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Fan ve pompaları UPS'e al, UPS süresini ve soğuk su deposunu birlikte seç. Yeni yatırımda LFP ile 10 dakika ve yaklaşık 6–7 m³ depo hedefle. Akü odasını 25 °C'de tut.
+- **Gerekçe:** Soğutmanın hareketli kısımları beslenmezse akü dakikaları salonu korumuyor. LFP'de 5'ten 10 dakikaya çıkmak neredeyse bedava, deponun suyu ise bu süreyi gerçekten kullanılabilir yapıyor.
+- **Risk ve önlemi:** VRLA tek bir ürünün tablosuna, LFP temsilî bir hücreye dayanıyor. Gerçek tasarımda seçilen ürünlerin veri sayfaları ve üretici boyutlandırma araçları kullanılmalı.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
@@ -259,6 +281,8 @@ Modeldeki birçok değer ölçülmedi, seçildi. Bir bilimsel çalışmanın ver
 - Ortam sınıfları: [ETSI EN 300 019-1-3 V2.4.1](https://www.etsi.org/deliver/etsi_EN/300001_300099/3000190103/02.04.01_60/en_3000190103v020401p.pdf), Tablo 1 ve Şekil 1'in notu
 - Kabin ısıl modeli: A. Petraglia, A. Spagnuolo, C. Vetromile, A. D'Onofrio, C. Lubritto, "Heat flows and energetic behavior of a telecommunication radio base station", *Energy* 89 (2015) 75–83, [doi:10.1016/j.energy.2015.07.044](http://dx.doi.org/10.1016/j.energy.2015.07.044), [arXiv:1509.01197](https://arxiv.org/abs/1509.01197)
 - LFP yaşlanma modeli: bess-twin, `src/layers/3-calc/aging.ts` (yarı ampirik takvim ve çevrim yaşlanması; kimya için genel parametreler)
+- UPS VRLA bloğu sabit güç tablosu: [yüksek akımlı 12 V UPS bloğu veri sayfası](https://csb-battery.com/wp-content/uploads/2026/03/CSB-Datasheet-HRL12540W-01312026.pdf) (1,67 V/hücre, 25 °C); ömür sonu payı 1,25: IEEE Std 485
+- LFP hücre modeli: bess-twin, `src/layers/3-calc/model.ts` (eşdeğer devre) ve `aging.ts`
 - İklim verisi: [NOAA ISD (AWS açık veri)](https://registry.opendata.aws/noaa-isd/)
 - Veri merkezi soğutma kesintisi:
   - P. Lin, S. Zhang, J. VanGilder, "Data Center Temperature Rise During a Cooling System Outage", Schneider Electric White Paper 179, Rev 0, 2013 ([PDF](https://www.sustainabilitymatters.net.au/content/sustainability/white-paper/data-centre-temperature-rise-during-a-cooling-system-outage-303657868/download)); örnek 1, Şekil 1, 4, 5 ve Tablo 2
