@@ -39,6 +39,14 @@ export const outdoorUnitKW = (heatKW: number, cop: number) => heatKW + coolerKW(
 export const calendarLifeY = (designLifeY: number, meanC: number, halvingC: number) =>
   Math.min(designLifeY, designLifeY * 2 ** (-(meanC - 25) / halvingC))
 
+/** Calendar life over a temperature record (equal steps, °C): each step wears at 2^((T − 25) / halving), never
+ * slower than at 25 °C, and the life is the design life over the mean wear rate. Warm spells count for more than the
+ * mean temperature suggests, because the wear grows faster than linearly with temperature. */
+export function calendarLifeFromTemps(designLifeY: number, temps: number[], halvingC: number) {
+  const meanRate = temps.reduce((sum, t) => sum + Math.max(1, 2 ** ((t - 25) / halvingC)), 0) / temps.length
+  return designLifeY / meanRate
+}
+
 /** Life the cycles allow at a number of deep cycles a year. */
 export const cycleLifeY = (cycleLife: number, cyclesPerYear: number) =>
   cyclesPerYear > 0 ? cycleLife / cyclesPerYear : Number.POSITIVE_INFINITY

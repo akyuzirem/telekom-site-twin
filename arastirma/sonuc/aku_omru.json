@@ -1,0 +1,438 @@
+{
+  "Antalya": {
+    "meanOutsideC": 20.9,
+    "rows": [
+      {
+        "layout": "klima",
+        "setpointC": 25,
+        "coolingKWh": 4329,
+        "meanCabinC": 25,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 48.2
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 20,
+        "coolingKWh": 4622,
+        "meanCabinC": 20,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 96,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 20
+        },
+        "outageLfp": {
+          "announcedLossPct": 25,
+          "julyHeatFirstPct": 33
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 25,
+        "coolingKWh": 4178,
+        "meanCabinC": 24.9,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 48.8,
+        "outageVrla": {
+          "announcedLossPct": 32,
+          "julyHeatFirstPct": 29
+        },
+        "outageLfp": {
+          "announcedLossPct": 26,
+          "julyHeatFirstPct": 39
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 30,
+        "coolingKWh": 3536,
+        "meanCabinC": 29.1,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 7.4,
+        "vrlaLifeFromMeanY": 7.5,
+        "lfpLifeY": 12.9,
+        "lfpArrheniusY": 27.1,
+        "outageVrla": {
+          "announcedLossPct": 32,
+          "julyHeatFirstPct": 38
+        },
+        "outageLfp": {
+          "announcedLossPct": 26,
+          "julyHeatFirstPct": 42
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 35,
+        "coolingKWh": 2840,
+        "meanCabinC": 32.3,
+        "hoursAbove30": 6594,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 5.8,
+        "vrlaLifeFromMeanY": 6,
+        "lfpLifeY": 11.5,
+        "lfpArrheniusY": 16.7,
+        "outageVrla": {
+          "announcedLossPct": 33,
+          "julyHeatFirstPct": 41
+        },
+        "outageLfp": {
+          "announcedLossPct": 27,
+          "julyHeatFirstPct": 46
+        }
+      },
+      {
+        "layout": "esanjor",
+        "setpointC": null,
+        "coolingKWh": 1318,
+        "meanCabinC": 36.5,
+        "hoursAbove30": 6594,
+        "hoursAbove40": 3254,
+        "vrlaLifeY": 3.8,
+        "vrlaLifeFromMeanY": 4.5,
+        "lfpLifeY": 9.6,
+        "lfpArrheniusY": 6.7
+      }
+    ]
+  },
+  "Diyarbakır": {
+    "meanOutsideC": 17.2,
+    "rows": [
+      {
+        "layout": "klima",
+        "setpointC": 25,
+        "coolingKWh": 4107,
+        "meanCabinC": 25,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 48.2
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 20,
+        "coolingKWh": 4106,
+        "meanCabinC": 19.5,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 100.7,
+        "outageVrla": {
+          "announcedLossPct": 32,
+          "julyHeatFirstPct": 36
+        },
+        "outageLfp": {
+          "announcedLossPct": 26,
+          "julyHeatFirstPct": 46
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 25,
+        "coolingKWh": 3470,
+        "meanCabinC": 23.4,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 56.4,
+        "outageVrla": {
+          "announcedLossPct": 33,
+          "julyHeatFirstPct": 40
+        },
+        "outageLfp": {
+          "announcedLossPct": 27,
+          "julyHeatFirstPct": 48
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 30,
+        "coolingKWh": 2945,
+        "meanCabinC": 26.4,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 8,
+        "vrlaLifeFromMeanY": 9.1,
+        "lfpLifeY": 13.5,
+        "lfpArrheniusY": 34.2,
+        "outageVrla": {
+          "announcedLossPct": 34,
+          "julyHeatFirstPct": 45
+        },
+        "outageLfp": {
+          "announcedLossPct": 28,
+          "julyHeatFirstPct": 53
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 35,
+        "coolingKWh": 2543,
+        "meanCabinC": 28.7,
+        "hoursAbove30": 4607,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 6.6,
+        "vrlaLifeFromMeanY": 7.8,
+        "lfpLifeY": 12.3,
+        "lfpArrheniusY": 21.8,
+        "outageVrla": {
+          "announcedLossPct": 35,
+          "julyHeatFirstPct": 51
+        },
+        "outageLfp": {
+          "announcedLossPct": 29,
+          "julyHeatFirstPct": 56
+        }
+      },
+      {
+        "layout": "esanjor",
+        "setpointC": null,
+        "coolingKWh": 1318,
+        "meanCabinC": 32.7,
+        "hoursAbove30": 4607,
+        "hoursAbove40": 2594,
+        "vrlaLifeY": 4,
+        "vrlaLifeFromMeanY": 5.8,
+        "lfpLifeY": 10.2,
+        "lfpArrheniusY": 6.5
+      }
+    ]
+  },
+  "Ankara": {
+    "meanOutsideC": 14.6,
+    "rows": [
+      {
+        "layout": "klima",
+        "setpointC": 25,
+        "coolingKWh": 3959,
+        "meanCabinC": 25,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 48.2
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 20,
+        "coolingKWh": 3903,
+        "meanCabinC": 19.5,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 101.2,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 1
+        },
+        "outageLfp": {
+          "announcedLossPct": 24,
+          "julyHeatFirstPct": 6
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 25,
+        "coolingKWh": 3289,
+        "meanCabinC": 23.2,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 57.2,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 4
+        },
+        "outageLfp": {
+          "announcedLossPct": 24,
+          "julyHeatFirstPct": 11
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 30,
+        "coolingKWh": 2721,
+        "meanCabinC": 26.1,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 8.1,
+        "vrlaLifeFromMeanY": 9.3,
+        "lfpLifeY": 13.5,
+        "lfpArrheniusY": 35.1,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 9
+        },
+        "outageLfp": {
+          "announcedLossPct": 25,
+          "julyHeatFirstPct": 16
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 35,
+        "coolingKWh": 2225,
+        "meanCabinC": 28.2,
+        "hoursAbove30": 4287,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 6.8,
+        "vrlaLifeFromMeanY": 8,
+        "lfpLifeY": 12.5,
+        "lfpArrheniusY": 23.2,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 14
+        },
+        "outageLfp": {
+          "announcedLossPct": 25,
+          "julyHeatFirstPct": 18
+        }
+      },
+      {
+        "layout": "esanjor",
+        "setpointC": null,
+        "coolingKWh": 1318,
+        "meanCabinC": 30.2,
+        "hoursAbove30": 4287,
+        "hoursAbove40": 1596,
+        "vrlaLifeY": 5.3,
+        "vrlaLifeFromMeanY": 7,
+        "lfpLifeY": 11.4,
+        "lfpArrheniusY": 12.3
+      }
+    ]
+  },
+  "Erzurum": {
+    "meanOutsideC": 6.9,
+    "rows": [
+      {
+        "layout": "klima",
+        "setpointC": 25,
+        "coolingKWh": 3509,
+        "meanCabinC": 25,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 48.2
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 20,
+        "coolingKWh": 3026,
+        "meanCabinC": 16.5,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 127.9,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 0
+        },
+        "outageLfp": {
+          "announcedLossPct": 24,
+          "julyHeatFirstPct": 0
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 25,
+        "coolingKWh": 2531,
+        "meanCabinC": 18.9,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 10,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 15,
+        "lfpArrheniusY": 78.3,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 0
+        },
+        "outageLfp": {
+          "announcedLossPct": 24,
+          "julyHeatFirstPct": 0
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 30,
+        "coolingKWh": 2114,
+        "meanCabinC": 20.7,
+        "hoursAbove30": 0,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 8.8,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 14.1,
+        "lfpArrheniusY": 51.5,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 0
+        },
+        "outageLfp": {
+          "announcedLossPct": 24,
+          "julyHeatFirstPct": 0
+        }
+      },
+      {
+        "layout": "hibrit",
+        "setpointC": 35,
+        "coolingKWh": 1771,
+        "meanCabinC": 21.8,
+        "hoursAbove30": 2448,
+        "hoursAbove40": 0,
+        "vrlaLifeY": 7.9,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 13.5,
+        "lfpArrheniusY": 36.9,
+        "outageVrla": {
+          "announcedLossPct": 31,
+          "julyHeatFirstPct": 0
+        },
+        "outageLfp": {
+          "announcedLossPct": 24,
+          "julyHeatFirstPct": 0
+        }
+      },
+      {
+        "layout": "esanjor",
+        "setpointC": null,
+        "coolingKWh": 1318,
+        "meanCabinC": 22.5,
+        "hoursAbove30": 2448,
+        "hoursAbove40": 651,
+        "vrlaLifeY": 7.1,
+        "vrlaLifeFromMeanY": 10,
+        "lfpLifeY": 13,
+        "lfpArrheniusY": 25.5
+      }
+    ]
+  }
+}
