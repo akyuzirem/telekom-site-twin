@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { templateById } from '../src/layers/1-equipment'
 import {
-  apparentKVA, autonomyH, bank, calendarLifeY, cooling, coolerKW, deltaT, energyKWh, inputKW, outdoorUnitKW, requiredWPerK, snapshot,
+  apparentKVA, autonomyH, bank, calendarLifeFromTemps, calendarLifeY, cooling, coolerKW, deltaT, energyKWh, inputKW, outdoorUnitKW, requiredWPerK, snapshot,
 } from '../src/layers/3-calc'
 
 // The worked examples of the formula card, as taught in the lessons.
@@ -35,6 +35,15 @@ test('VRLA life halves every 10 °C above 25 °C', () => {
   expect(calendarLifeY(10, 35, 10)).toBeCloseTo(5, 5)
   expect(calendarLifeY(10, 45, 10)).toBeCloseTo(2.5, 5)
   expect(calendarLifeY(10, 15, 10)).toBe(10)
+})
+
+test('a swinging temperature wears VRLA faster than its mean suggests', () => {
+  // Half the time at 25 °C, half at 45 °C: the mean of 35 °C says 5 years, but the hot half ages four times as fast.
+  const temps = [25, 45, 25, 45]
+  expect(calendarLifeY(10, 35, 10)).toBeCloseTo(5, 5)
+  expect(calendarLifeFromTemps(10, temps, 10)).toBeCloseTo(4, 5)
+  expect(calendarLifeFromTemps(10, [25, 25, 25], 10)).toBe(10)
+  expect(calendarLifeFromTemps(10, [15, 15], 10)).toBe(10)
 })
 
 test('an exchanger alone never cools below the outside temperature', () => {
