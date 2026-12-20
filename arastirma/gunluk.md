@@ -212,6 +212,28 @@ Telekom kabininin sonucu şuydu: sahayı akü değil, duran soğutma düşürüy
 
 **Telekomla bağlantı:** İki ölçekte de aynı ders çıktı. Kesinti dayanımını akünün büyüklüğü değil, soğutmanın kesintide çalışıp çalışmadığı belirliyor. Telekom kabininde bunun cevabı aküden beslenen bir DC fan, veri merkezinde UPS'ten beslenen fan ve pompalar artı soğuk su deposu.
 
+## 13. Duyarlılık: sonuçlar varsayımlara ne kadar bağlı?
+
+Modeldeki birçok değer ölçülmedi, seçildi. Bir bilimsel çalışmanın vermesi gereken cevap: bu değerler değişirse sonuç değişir mi? Bunu iki yolla sınadık.
+
+**Ne yaptık?**
+- İkize küçük bir ek yapıldı: kabinin ısı sığası ve duvar iletkenliği artık saha başına değiştirilebiliyor (önce kırmızı test). Önceden sabit sayılardı.
+- *Tek tek değiştirme:* On varsayımın her biri (ısı sığası, duvar iletkenliği, yükün ısıya dönen payı, DC yük, akü sağlığı, güneş, eşanjör, ayrılabilir yük, ayar noktası, kesinti süresi dağılımı) düşük ve yüksek değerine çekildi.
+- *Monte Carlo:* 200 kez on varsayımın hepsi birlikte rastgele seçildi ve üç sonucun kaç örnekte tuttuğu sayıldı.
+- *Kesinti süresi dağılımı:* Ana çalışma sürelerin üstel dağıldığını varsaymıştı. Aynı ortalamayla Weibull dağılımı denendi.
+- *Veri merkezi:* Kalibrasyonla bulunan değerler ve salon ölçüleri ±%30 değiştirildi.
+
+**Ne bulduk?**
+- DC fan + erken yük ayırma 200 örneğin hepsinde riski azaltıyor (en kötü örnekte %7), ama ne kadar azalttığı varsayımlara bağlı: örneklerin ortadaki %90'ında %12 ile %73 arası. Sıcak bölgede ortanca %47. "Yarıya indirir" yerine "üçte bir ile üçte iki arasında azaltır" demek daha dürüst.
+- Önlemin sonucu kabinin bilinmeyen ısıl özelliklerine neredeyse bağlı değil (0,21–0,23), çünkü fan çalışınca sahayı akü düşürüyor. Bu iyi haber: önlemin değeri ölçülebilen değerlere (DC yük, akü sağlığı) bağlı.
+- "LFP işe yaramaz" sonucu yalnız kabinin hızlı ısındığı durumda doğru. Ağır ya da iyi soğuyan bir kabinde, özellikle soğuk iklimde, sahayı yine akü düşürüyor ve LFP işe yarıyor. Sonucu bu koşulla birlikte söylemek gerek.
+- Veri merkezi sonucu 200 örneğin hepsinde tutuyor. İlk saniyeleri havanın ısı sığası belirliyor, kalibrasyon değerleri değil.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Önlemi sahaya göre seç; önce sahanın kesintide ne hızla ısındığını ölç.
+- **Gerekçe:** Isınma hızı, LFP'nin mi fanın mı işe yarayacağını belirliyor. Hızlı ısınan kabinde fan, yavaş ısınan kabinde akü.
+- **Risk ve önlemi:** Aralıklar ölçümden değil yargıdan. Birkaç sahadan kesinti sırasında kabin sıcaklığı kaydı alınırsa aralıklar daralır.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
