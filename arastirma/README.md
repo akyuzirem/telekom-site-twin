@@ -158,3 +158,14 @@ Diyarbakır ve Ankara bu iki şehrin arasında kalıyor (bütün sayılar JSON d
 - Enerji ve akü fiyatı kullanılmadı. Karar için kWh ve yıl yan yana veriliyor; fiyatı operatör kendi tarifesiyle koyabilir.
 - LFP parametreleri kimya için genel değerler; üretici garanti eğrisi bunların yerini almalı.
 
+## Karar haritası
+
+![Karar haritası: bildirimli bir kesintinin sahayı servis dışı bırakma olasılığı, önlem ve şehre göre](grafik/karar_haritasi.png)
+
+[`karar_haritasi.ts`](karar_haritasi.ts) önceki iki çalışmanın kayıtlı sonuçlarını ([`calisma.json`](sonuc/calisma.json), [`yuk_ayirma.json`](sonuc/yuk_ayirma.json)) okur ve tek bir tabloya çizer. Yeni bir simülasyon yapmaz. Değerler yıl boyunca ortalama süreli bildirimli bir kesintinin sahayı servis dışı bırakma olasılığıdır. Yalnız eşanjörlü kabin tabloda yok: sıcak aylarda kabin kesintiden önce 45 °C'nin üstünde olduğu için bu ölçüyle adil karşılaştırılamaz.
+
+Tablo üç şeyi bir arada gösteriyor:
+- Aküyü LFP'ye çevirmek, yalnız klimalı kabinde hiçbir şehirde riski düşürmüyor (%44 → %44, %35 → %34).
+- Aküye dokunmayan iki önlem tek başına da işe yarıyor: kesinti başında yük ayırma riski 13–15 puan, aküden beslenen DC fan 4–12 puan düşürüyor (fanın etkisi en çok sıcak şehirlerde).
+- İkisi birlikte her şehirde riski %21–22'ye indiriyor. Sıcak bölgelerde bu, bugünkü düzenin yaklaşık yarısı.
+
