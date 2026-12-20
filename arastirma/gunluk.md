@@ -129,6 +129,26 @@ Düzeltme bir önceki adımın sayılarını da değiştirdi. Örneğin klima + 
 - **Gerekçe:** Klimalı kabinde sahayı ısı düşürüyor. Fan ve yük ayırma riski yaklaşık yarıya indiriyor. Akü yükseltmesi ısı darboğazını çözmüyor.
 - **Risk ve önlemi:** Erken yük ayırma kesintide kapasiteyi düşürür. Bu yüzden önce sıcaklığa göre ayırma denenmeli, kritik bölgelerde ise erken ayırmaya geçilmeli.
 
+## 8. Akü ömrü: kabin yıl boyunca ne kadar sıcak çalışabilir?
+
+Şimdiye kadar hep kesinti anına baktık. Ama operatörün her gün verdiği bir karar daha var: kabin klimasının ayar noktası. Ayar noktasını yükseltmek klimayı daha az çalıştırır, elektrik faturası düşer. Buna karşılık akü yıl boyunca daha sıcak durur ve daha çabuk yıpranır. Bu adımda bu dengeyi ölçtük. Burada iki ikizi birlikte kullandık: kabin ve soğutma telekom ikizinden, LFP yaşlanma modeli BESS ikizinden geldi.
+
+**Yöntem.** 2024'ün 8784 saatinin her biri için ikizin kararlı durum soğutma hesabı yürütüldü. Böylece her saat kabin sıcaklığı ve soğutmanın çektiği güç bulundu. Akünün kabin havasıyla aynı sıcaklıkta olduğu kabul edildi.
+
+**İkizde bulunan bir eksik.** Telekom ikizi akü ömrünü *ortalama* sıcaklıktan hesaplıyordu. Oysa yıpranma sıcaklıkla üstel artıyor: yarısı 25 °C, yarısı 45 °C geçen bir yıl, sürekli 35 °C geçen bir yıldan daha yıpratıcı. Bu yüzden önce bir test yazıldı ("dalgalanan sıcaklık, ortalamasının söylediğinden hızlı yıpratır"), kırmızı görüldü, sonra saat saat toplayan `calendarLifeFromTemps` eklendi. Bu küçük bir ayrıntı gibi görünüyor ama sonucu değiştiriyor: Erzurum'da yalnız eşanjörlü bir kabinde ortalama "akü 10 yıl gider" diyor, saatlik hesap 7,1 yıl diyor.
+
+**İki ikiz farklı konuştu.** LFP için telekom ikizinde basit bir kural vardı (her 20 °C'de ömür yarılanır). BESS ikizinde ise daha ayrıntılı bir model var: kayıp zamanın karekökü ile büyür, sıcaklık etkisi Arrhenius denklemiyle girer, dolu tutulan akü daha hızlı yaşlanır. Değişen sıcaklıkta bu modelin nasıl toplanacağını türettik: kayıp a·k(T)·√t ise kaybın karesi a²·k² hızında büyür, yani sıcaklığın etkisi k'nin karesel ortalamasıyla girer. İki model farklı sayılar verdi, ama aynı yönü gösterdi. Bu, sonucun tek bir modelin varsayımına dayanmadığını gösteriyor.
+
+**Sonuç:**
+- 25'ten 30 °C'ye çıkmak soğutma enerjisini dört şehirde de %15–17 azaltıyor.
+- VRLA'da bunun bedeli 1,2–2,6 yıl akü ömrü. LFP'de bedel çok küçük ya da hiç yok.
+- Kesintide servis kaybetme olasılığı ayar noktasıyla neredeyse değişmiyor (Antalya %31–33), ama kaybın ısıdan gelme payı artıyor.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** VRLA'lı sahalarda ayar noktası 25 °C'de kalsın. LFP'ye geçilen sahalarda ayar noktası 30 °C'ye çıkarılabilir; enerji tasarrufu bu geçişin gerekçelerinden biri olur.
+- **Gerekçe:** Aynı enerji tasarrufu VRLA'da aküyü 2–3 yıl erken değiştirmeye mal oluyor, LFP'de olmuyor.
+- **Risk ve önlemi:** Sıcak kabinde kesinti daha sıcak başlar ve Antalya gibi yerlerde kaybın ısıdan gelme payı artar. Bu yüzden yüksek ayar noktası, kesintide çalışan DC fan ve yük ayırmayla (adım 7) birlikte uygulanmalı.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
@@ -153,4 +173,5 @@ Düzeltme bir önceki adımın sayılarını da değiştirdi. Örneğin klima + 
   - [ELDER 2024 sektör raporu](https://www.elder.org.tr/Webkontrol/IcerikYonetimi/Dosyalar/elder-elektrik-dagitim-sektor-raporu-2024_icerik_g815_bP1PYyGN.pdf) (henüz okunmadı)
 - Ortam sınıfları: [ETSI EN 300 019-1-3 V2.4.1](https://www.etsi.org/deliver/etsi_EN/300001_300099/3000190103/02.04.01_60/en_3000190103v020401p.pdf), Tablo 1 ve Şekil 1'in notu
 - Kabin ısıl modeli: A. Petraglia, A. Spagnuolo, C. Vetromile, A. D'Onofrio, C. Lubritto, "Heat flows and energetic behavior of a telecommunication radio base station", *Energy* 89 (2015) 75–83, [doi:10.1016/j.energy.2015.07.044](http://dx.doi.org/10.1016/j.energy.2015.07.044), [arXiv:1509.01197](https://arxiv.org/abs/1509.01197)
+- LFP yaşlanma modeli: bess-twin, `src/layers/3-calc/aging.ts` (yarı ampirik takvim ve çevrim yaşlanması; kimya için genel parametreler)
 - İklim verisi: [NOAA ISD (AWS açık veri)](https://registry.opendata.aws/noaa-isd/)

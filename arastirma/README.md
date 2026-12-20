@@ -100,7 +100,7 @@ Bu çalışma iki soruya cevap arar. Hangi iklimde, hangi kesinti süresinde, ha
 - Tek saha şablonu ve tek ısıl kütleli kabin modeli kullanıldı.
 - 45 °C'de cihazın kapandığı varsayılmadı; sınırın aşıldığı an "servis riski" olarak sayıldı.
 - Kesinti sürelerinin dağılımı varsayım; TEDAŞ raporunda yalnız ortalamalar var.
-- Akü sıcaklıkla yıpranması henüz hesaba katılmadı.
+- Akü sıcaklıkla yıpranması bu bölümde yok; aşağıdaki "Akü ömrü ve soğutma enerjisi" bölümüne bakın.
 
 ## Yük ayırma: aküye dokunmadan dayanımı uzatmak
 
@@ -120,3 +120,41 @@ Bu çalışma iki soruya cevap arar. Hangi iklimde, hangi kesinti süresinde, ha
 1. **Kritik olmayan yükü kesintinin başında ayırmak, saha ayakta kalma süresini 1–2 saat uzatıyor.** Hem kabine giren ısı hem de aküden çekilen güç azalıyor. Bunun bedeli, kesinti boyunca yalnızca temel hizmetin verilmesi (örneğin kapasite katmanları kapalı).
 2. **Sıcaklığa göre ayırmak bir orta yol.** Tam hizmet 2–3 saat sürüyor, sonra saha temel hizmete iniyor. Kazanç daha küçük: 0–0,7 saat.
 3. **En iyi düzen hiç akü yatırımı gerektirmiyor.** Aküden beslenen bir DC fan ile kesinti başında yük ayırma birlikte, temmuzda Antalya'da bildirimli bir kesintinin servis kaybettirme olasılığını %50'den %24'e indiriyor. Yalnız klimalı kabinde aküyü LFP'ye çevirmek ise bu olasılığı neredeyse hiç değiştirmiyor (Antalya, yıl boyunca: VRLA %43, LFP %44).
+
+## Akü ömrü ve soğutma enerjisi: kabin ne kadar sıcak çalışabilir?
+
+Önceki bölümler kesinti anına baktı. Ama kabin sıcaklığı yıl boyunca da bir karar: ayar noktası yükselirse klima daha az çalışır, enerji azalır, buna karşılık akü daha sıcak durur ve daha çabuk yıpranır. Ayrıca kesinti daha sıcak bir kabinle başlar.
+
+[`aku_omru.ts`](aku_omru.ts) betiği 2024'ün her saatini ikizin kararlı durum soğutma hesabıyla (`cooling`) yürütür. Her saat için kabin sıcaklığını ve soğutmanın çektiği enerjiyi bulur. Akü kabin havasının sıcaklığında kabul edilir. Çıktı: [`sonuc/aku_omru.json`](sonuc/aku_omru.json).
+
+Akü ömrü üç yolla hesaplandı:
+- **VRLA:** 25 °C üstünde her 10 °C'de ömür yarıya iner (tasarım ömrü 10 yıl, temsilî). Yıpranma saat saat toplanır (`calendarLifeFromTemps`).
+- **LFP, telekom ikizinin kuralı:** aynı yöntem, yarılanma aralığı 20 °C, tasarım ömrü 15 yıl.
+- **LFP, BESS ikizinin modeli:** bess-twin'deki yarı ampirik takvim yaşlanması. Kayıp √t ile büyür, Arrhenius 50 kJ/mol. Float şarjda akü hep dolu durduğu için yıpranma 1,6 kat sayılır. Ömür sonu %80 kapasite.
+
+**Klima + DC eşanjörlü kabin, ayar noktasına göre (Antalya / Erzurum):**
+
+| Ayar noktası | Soğutma enerjisi (kWh/yıl) | VRLA ömrü (yıl) | LFP ömrü, ikiz kuralı (yıl) | LFP %80'e, BESS modeli (yıl) | Temmuzda ısının önce geldiği kesinti payı, VRLA (Antalya) | Bildirimli kesintinin servis kaybettirme olasılığı, VRLA (Antalya) |
+|---|---|---|---|---|---|---|
+| 20 °C | 4622 / 3026 | 10 / 10 | 15 / 15 | 96 / 128 | %20 | %31 |
+| 25 °C | 4178 / 2531 | 10 / 10 | 15 / 15 | 49 / 78 | %29 | %32 |
+| 30 °C | 3536 / 2114 | 7,4 / 8,8 | 12,9 / 14,1 | 27 / 52 | %38 | %32 |
+| 35 °C | 2840 / 1771 | 5,8 / 7,9 | 11,5 / 13,5 | 17 / 37 | %41 | %33 |
+| Yalnız eşanjör | 1318 / 1318 | 3,8 / 7,1 | 9,6 / 13,0 | 7 / 26 | – | – |
+
+Diyarbakır ve Ankara bu iki şehrin arasında kalıyor (bütün sayılar JSON dosyasında).
+
+**Bulgular:**
+
+1. **Ayar noktasını 25'ten 30 °C'ye çıkarmak soğutma enerjisini dört şehirde de %15–17 azaltıyor** (saha başına yılda 420–640 kWh).
+2. **Bunun bedeli VRLA'da 1,2–2,6 yıl akü ömrü.** 10 yıllık akü 7,4–8,8 yılda değişir. 35 °C'de ömür 5,8–7,9 yıla iniyor.
+3. **LFP aynı kararı çok daha ucuza taşıyor.** İkizin kuralıyla 30 °C'de 0,9–2,1 yıl kaybediyor. BESS ikizinin modeli ise 30 °C'de bile %80'e inmenin 27–52 yıl sürdüğünü söylüyor, yani takvim yaşlanması 15 yıllık tasarım ömrünün içinde sınır olmuyor. İki model farklı sayı veriyor, ama yönleri aynı: sıcak kabine LFP, VRLA'dan çok daha dayanıklı.
+4. **Yüksek ayar noktası kesinti riskini artırmıyor gibi görünüyor, ama riskin türünü değiştiriyor.** Bildirimli kesintinin servis kaybettirme olasılığı %31–35 arasında neredeyse sabit, çünkü uzun kesintide sınır yine akü. Fakat temmuzda kaybın ısıdan gelme payı Antalya'da %29'dan %41'e çıkıyor (35 °C).
+5. **Ortalama sıcaklıkla ömür hesaplamak yanıltıcı.** Yalnız eşanjörlü kabinde Erzurum'un yıllık ortalaması 22,5 °C ve bu "yıpranma yok, 10 yıl" diyor. Saat saat hesap ise yaz saatlerinin aküyü 7,1 yılda bitirdiğini gösteriyor. Diyarbakır'da ortalama 5,8 yıl derken saatlik hesap 4,0 yıl veriyor. Yıpranma sıcaklıkla doğrusal değil, üstel artıyor; bu yüzden sıcak saatler ortalamadan daha ağır basıyor. İkize bu nedenle saatlik hesap eklendi.
+
+**Sınırlar:**
+- Eşanjör fanı modelde sürekli tam devirde (150 W). Gerçekte hız kontrollü olduğundan yalnız eşanjörlü ve hibrit kabinlerin enerjisi olduğundan yüksek çıkıyor. Ayar noktaları arasındaki karşılaştırma bundan etkilenmiyor.
+- Akünün kendi ısıl kütlesi yok sayıldı; saatlik dalgalanmayı biraz büyütüyor. Ana fark ise günlük ve mevsimlik dalgalanmadan geliyor.
+- Enerji ve akü fiyatı kullanılmadı. Karar için kWh ve yıl yan yana veriliyor; fiyatı operatör kendi tarifesiyle koyabilir.
+- LFP parametreleri kimya için genel değerler; üretici garanti eğrisi bunların yerini almalı.
+
