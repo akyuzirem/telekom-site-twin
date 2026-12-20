@@ -30,7 +30,7 @@ Bu çalışma iki soruya cevap arar. Hangi iklimde, hangi kesinti süresinde, ha
 |---|---|---|
 | Saatlik dış sıcaklık, Türkiye istasyonları | NOAA ISD-lite (AWS açık veri, `noaa-isd-pds`) | ✅ Erişildi: 2024, Antalya, Diyarbakır, Ankara, Erzurum |
 | Türkiye geneli kesinti süresi ve sıklığı (OKSÜRE/SAIDI, OKSIK/SAIFI), 2024 | TEDAŞ 2024 Dağıtım Sektörü Raporu, Şekil 13–16 | ✅ Bildirimsiz 1099 dk/yıl, 17,8 kesinti/yıl; bildirimli 721 dk/yıl, 3,37 kesinti/yıl |
-| Dağıtım bölgesi bazında kesinti | ELDER Sektör Raporu 2024, EPDK | ⏳ Bu ortamdan indirilemedi |
+| Dağıtım bölgesi bazında kesinti | [ELDER Elektrik Dağıtım Sektör Raporu 2024](https://elder.org.tr/storage/reports/elder-2024-yili-sektor-raporu.pdf), s. 13–14 | ✅ Okundu, `ortak.ts` içinde `REGION_OUTAGES` |
 | Cihaz çalışma sıcaklığı sınıfları | ETSI EN 300 019-1-3 V2.4.1, Tablo 1 | ✅ Sınıf 3.1 normal +5…+40 °C; soğutma arızasından sonraki "istisnai" durumda (3.1E) −5…+45 °C |
 | Kabin ısıl parametreleri | Petraglia vd., *Energy* 89 (2015) 75–83 | ✅ Duvar 30 m² × 0,7 W/m²K ≈ 21 W/K; ısıl kütle ≈ 600 kg hava eşdeğeri. İkizdeki 20 W/K ve 600 kJ/K ile uyumlu. |
 | Kabin ve akü modeli | telekom-site-twin (bu depo), bess-twin (LFP hücre ve yaşlanma) | ✅ |
@@ -168,4 +168,43 @@ Tablo üç şeyi bir arada gösteriyor:
 - Aküyü LFP'ye çevirmek, yalnız klimalı kabinde hiçbir şehirde riski düşürmüyor (%44 → %44, %35 → %34).
 - Aküye dokunmayan iki önlem tek başına da işe yarıyor: kesinti başında yük ayırma riski 13–15 puan, aküden beslenen DC fan 4–12 puan düşürüyor (fanın etkisi en çok sıcak şehirlerde).
 - İkisi birlikte her şehirde riski %21–22'ye indiriyor. Sıcak bölgelerde bu, bugünkü düzenin yaklaşık yarısı.
+
+## Bölge verisiyle: bir saha yılda kaç kez servis kaybeder?
+
+Şimdiye kadar bütün şehirler Türkiye ortalamasıyla hesaplandı. ELDER'in 2024 raporu kesinti süresini ve sıklığını dağıtım bölgesine göre veriyor (s. 13–14, müşteri başına kesinti süresi ve sıklığı tabloları). [`bolge.ts`](bolge.ts) her şehri kendi bölgesinin değerleriyle yeniden hesaplar. Simülasyon aynı: aynı yılın aynı kesintileri, karar haritasının aynı altı önlemi. Değişen yalnız kesinti süresinin ortalaması ve yılda kaç kesinti olduğu. Çıktı: [`sonuc/bolge.json`](sonuc/bolge.json).
+
+**Bölgelerin kesintileri (2024, müşteri başına):**
+
+| Şehrin dağıtım bölgesi | Bildirimli: yılda / ortalama | Bildirimsiz: yılda / ortalama |
+|---|---|---|
+| Antalya | 4,5 kez / 218 dk | 15,1 kez / 81 dk |
+| Diyarbakır | 12,8 kez / 174 dk | 54,4 kez / 66 dk |
+| Ankara | 1,4 kez / 301 dk | 15,5 kez / 61 dk |
+| Erzurum | 5,4 kez / 211 dk | 15,7 kez / 92 dk |
+| Türkiye (TEDAŞ) | 3,37 kez / 214 dk | 17,8 kez / 62 dk |
+
+Sıklık elimizde olduğu için yeni bir ölçü hesaplanabiliyor: **bir sahanın yılda beklenen servis kaybı sayısı** = Σ (yılda kesinti sayısı × bir kesintinin servis kaybettirme olasılığı), bildirimli ve bildirimsiz için ayrı ayrı.
+
+**Yılda beklenen servis kaybı (kez):**
+
+| Önlem | Antalya | Diyarbakır | Ankara | Erzurum |
+|---|---|---|---|---|
+| Bugünkü düzen: klima + VRLA akü | 3,8 | 7,8 | 1,4 | 3,4 |
+| Aküyü LFP yap | 3,8 | 7,8 | 1,4 | 3,2 |
+| Kesinti başında yük ayır | 2,0 | 3,8 | 0,7 | 1,7 |
+| Aküden beslenen DC fan ekle | 2,2 | 5,0 | 0,9 | 2,7 |
+| DC fan + LFP akü | 1,6 | 3,8 | 0,6 | 1,9 |
+| DC fan + kesinti başında yük ayır | 1,3 | 2,6 | 0,5 | 1,5 |
+
+**Bulgular:**
+
+1. **Sahanın nerede olduğu, iklimden daha çok fark ediyor.** Diyarbakır'daki bir saha bugünkü düzenle yılda 7,8 kez servis kaybediyor, Antalya'dakinin iki katı. Neden sıcaklık değil, kesinti sayısı: Diyarbakır'ın bölgesinde yılda 54 bildirimsiz ve 13 bildirimli kesinti var.
+2. **Ana sonuç bölge verisiyle de geçerli.** Yalnız aküyü LFP'ye çevirmek hiçbir şehirde kaybı azaltmıyor. DC fan ve kesinti başında yük ayırma birlikte kaybı %54–67 azaltıyor.
+3. **Önlemlerin sırası bölgeye göre değişiyor.** Tek önlem seçilecekse yük ayırma her şehirde fandan daha etkili. En büyük fark kesintinin sık ve kısa olduğu Diyarbakır'da (3,8'e karşı 5,0).
+4. **Önlemlerden sonra kalan riskin çoğu bildirimli kesintilerden geliyor** (%72–87). Bildirimsiz kesintiler kısa olduğu için (61–92 dk) fan ve yük ayırma onları neredeyse tamamen karşılıyor. Bildirimli kesintiler ise uzun, ama adı üstünde önceden biliniyor. Kalan risk için öneri bu yüzden bir akü ya da soğutma yatırımı değil, operasyonel: bildirimli kesinti takvimine göre sahaya önceden mobil jeneratör götürmek.
+
+**Sınırlar:**
+- Değerler bölgenin bütün müşterilerinin ortalaması. Kırsal bir sahayı besleyen hat bu ortalamadan daha sık kesilebilir.
+- Süreler yine ortalama etrafında üstel dağılımlı varsayıldı; ELDER de yalnız toplamları veriyor.
+- Sıklıklar raporda tek ondalıkla veriliyor. Ankara'da bildirimli kesinti az olduğu için (1,4) ortalama sürede birkaç yüzdelik yuvarlama hatası var.
 

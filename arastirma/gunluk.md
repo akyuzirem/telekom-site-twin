@@ -167,6 +167,24 @@ Bulgular yalnız betiklerde kalırsa okuyan kişi onları deneyemez. Bu yüzden 
 
 Örnek: kırsal saha, sıcak iklimde temmuz, saat 15:00'te başlayan 4 saatlik kesinti, jeneratör arızalı. Yük yalnız LVD-1'de ayrılırsa kabin 2 sa 10 dk sonra 45 °C'yi aşıyor ve saha 3 sa 57 dk sonra düşüyor. Yük kesinti başında ayrılırsa sınır 3 sa 02 dk sonra aşılıyor ve saha kesinti bitene kadar ayakta kalıyor. Uygulamada bu iki durumu art arda oynatmak, haritadaki farkı tek bir kesinti üzerinde gösteriyor.
 
+## 11. Bölge verisi: Türkiye ortalaması yerine her şehrin kendi kesintileri
+
+Buraya kadar bütün şehirleri Türkiye ortalamasıyla hesapladık, çünkü ELDER raporuna ulaşamıyorduk. Sitesi isteği başka bir adrese yönlendiriyordu ve o adres çalışma ortamının izin listesinde yoktu. İzin eklenince eski bağlantının da artık geçersiz olduğu ortaya çıktı. Raporu sitenin rapor sayfasından bulduk (2024 raporu, s. 13–14).
+
+**Rapordan ne aldık.** Her dağıtım bölgesi için müşteri başına yıllık toplam kesinti süresi (OKSÜRE) ve kesinti sayısı (OKSIK), bildirimli ve bildirimsiz ayrı ayrı. Birini ötekine bölünce bir kesintinin ortalama süresi çıkıyor. Bizim 4 şehrimizin bölgeleri birbirinden çok farklı: Ankara'da bildirimli kesinti yılda 1,4 kez ama ortalama 5 saat; Diyarbakır'da yılda 12,8 kez.
+
+**Yeni bir ölçü.** Sıklık elimize geçince "bir kesinti sahayı düşürür mü?" sorusunun yanına "bu saha yılda kaç kez servis kaybeder?" sorusunu da koyabildik. Hesap basit: her kesinti türü için yılda kaç kez olduğu ile bir kesintinin servis kaybettirme olasılığı çarpılıyor ve toplanıyor. Simülasyon değişmedi; aynı kesinti taraması, yalnız sonuç bölgenin kesinti dağılımıyla tartıldı.
+
+**Ne bulduk:**
+- Sahanın yeri iklimden daha çok fark ediyor: Diyarbakır'da bugünkü düzen yılda 7,8 kez servis kaybediyor, Antalya'da 3,8. Fark sıcaklıktan değil, kesinti sayısından.
+- Ana sonuç değişmedi: LFP tek başına bir şey kazandırmıyor; DC fan ve yük ayırma birlikte kaybı %54–67 azaltıyor.
+- Önlemlerden sonra kalan riskin çoğu bildirimli kesintilerden geliyor. Bunlar önceden biliniyor. Bu da araştırmaya yeni bir öneri ekledi: kalan risk için ekipman yatırımı değil, bildirimli kesinti takvimine göre mobil jeneratör planlaması.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Önlemlere önce kesintinin sık olduğu bölgelerden başla; Diyarbakır gibi bir bölgede bir saha, Ankara'dakinin beş katından fazla servis kaybediyor.
+- **Gerekçe:** Aynı önlem kesintinin sık olduğu yerde yılda daha çok servis kaybını önlüyor (Diyarbakır'da 5,2, Ankara'da 0,9 kez).
+- **Risk ve önlemi:** Bölge ortalaması kırsal hattı olduğundan iyi gösterebilir. Sahanın kendi kesinti kaydı (saha alarm geçmişi) varsa bölge ortalamasının yerine o kullanılmalı.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
@@ -188,7 +206,7 @@ Bulgular yalnız betiklerde kalırsa okuyan kişi onları deneyemez. Bu yüzden 
   - [Vertiv/Battcon](https://www.vertiv.com/48e149/globalassets/documents/battcon-static-assets/2004/accelerated-life-testing--does-it-satisfy-vrla-user-and-designer-needs.pdf)
 - Kesinti istatistikleri:
   - [TEDAŞ 2024 Türkiye Elektrik Dağıtım Sektörü Raporu](https://www.tedas.gov.tr/FileUpload/MediaFolder/ff204253-90d1-4560-8946-cdc529dceff2.pdf), Şekil 13–16
-  - [ELDER 2024 sektör raporu](https://www.elder.org.tr/Webkontrol/IcerikYonetimi/Dosyalar/elder-elektrik-dagitim-sektor-raporu-2024_icerik_g815_bP1PYyGN.pdf) (henüz okunmadı)
+  - [ELDER Elektrik Dağıtım Sektör Raporu 2024](https://elder.org.tr/storage/reports/elder-2024-yili-sektor-raporu.pdf), s. 13–14 (dağıtım bölgesine göre müşteri başına kesinti süresi ve sıklığı)
 - Ortam sınıfları: [ETSI EN 300 019-1-3 V2.4.1](https://www.etsi.org/deliver/etsi_EN/300001_300099/3000190103/02.04.01_60/en_3000190103v020401p.pdf), Tablo 1 ve Şekil 1'in notu
 - Kabin ısıl modeli: A. Petraglia, A. Spagnuolo, C. Vetromile, A. D'Onofrio, C. Lubritto, "Heat flows and energetic behavior of a telecommunication radio base station", *Energy* 89 (2015) 75–83, [doi:10.1016/j.energy.2015.07.044](http://dx.doi.org/10.1016/j.energy.2015.07.044), [arXiv:1509.01197](https://arxiv.org/abs/1509.01197)
 - LFP yaşlanma modeli: bess-twin, `src/layers/3-calc/aging.ts` (yarı ampirik takvim ve çevrim yaşlanması; kimya için genel parametreler)
