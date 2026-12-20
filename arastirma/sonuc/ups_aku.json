@@ -1,0 +1,257 @@
+{
+  "itKW": 800,
+  "kwPerRack": 8,
+  "limitC": 32,
+  "moversShare": 0.104,
+  "withChillerShare": 0.304,
+  "holdWithoutMoversS": 27,
+  "matched": [
+    {
+      "tankM3": 0,
+      "holdS": 40,
+      "holdMin": 0.7,
+      "vrlaBlocks": null,
+      "vrlaT": null,
+      "lfpKWh": 318
+    },
+    {
+      "tankM3": 2.3,
+      "holdS": 252,
+      "holdMin": 4.2,
+      "vrlaBlocks": 221,
+      "vrlaT": 9.7,
+      "lfpKWh": 318
+    },
+    {
+      "tankM3": 5,
+      "holdS": 471,
+      "holdMin": 7.8,
+      "vrlaBlocks": 260,
+      "vrlaT": 11.4,
+      "lfpKWh": 318
+    },
+    {
+      "tankM3": 10,
+      "holdS": 854,
+      "holdMin": 14.2,
+      "vrlaBlocks": 345,
+      "vrlaT": 15.1,
+      "lfpKWh": 377
+    },
+    {
+      "tankM3": 20,
+      "holdS": 1568,
+      "holdMin": 26.1,
+      "vrlaBlocks": null,
+      "vrlaT": null,
+      "lfpKWh": 541
+    },
+    {
+      "tankM3": 40,
+      "holdS": 2899,
+      "holdMin": 48.3,
+      "vrlaBlocks": null,
+      "vrlaT": null,
+      "lfpKWh": 972
+    }
+  ],
+  "sizing": [
+    {
+      "minutes": 2,
+      "vrlaBlocksPerKW": 0.201,
+      "vrlaKgPerKW": 8.8,
+      "lfpKWhPerKW": 0.342,
+      "lfpKgPerKW": 3.8,
+      "lfpCellC": 3.65,
+      "lfpPeakCellC": 31.8,
+      "lfpLimitedBy": "rate"
+    },
+    {
+      "minutes": 5,
+      "vrlaBlocksPerKW": 0.249,
+      "vrlaKgPerKW": 10.9,
+      "lfpKWhPerKW": 0.342,
+      "lfpKgPerKW": 3.8,
+      "lfpCellC": 3.65,
+      "lfpPeakCellC": 39.1,
+      "lfpLimitedBy": "rate"
+    },
+    {
+      "minutes": 10,
+      "vrlaBlocksPerKW": 0.305,
+      "vrlaKgPerKW": 13.4,
+      "lfpKWhPerKW": 0.361,
+      "lfpKgPerKW": 4,
+      "lfpCellC": 3.47,
+      "lfpPeakCellC": 46.5,
+      "lfpLimitedBy": "temperature"
+    },
+    {
+      "minutes": 15,
+      "vrlaBlocksPerKW": 0.386,
+      "vrlaKgPerKW": 16.9,
+      "lfpKWhPerKW": 0.413,
+      "lfpKgPerKW": 4.5,
+      "lfpCellC": 3.03,
+      "lfpPeakCellC": 48.1,
+      "lfpLimitedBy": "temperature"
+    },
+    {
+      "minutes": 30,
+      "vrlaBlocksPerKW": null,
+      "vrlaKgPerKW": null,
+      "lfpKWhPerKW": 0.663,
+      "lfpKgPerKW": 7.3,
+      "lfpCellC": 1.89,
+      "lfpPeakCellC": 43,
+      "lfpLimitedBy": "voltage"
+    }
+  ],
+  "designs": [
+    {
+      "minutes": 5,
+      "loads": [
+        {
+          "id": "bt",
+          "label": "Yalnız BT",
+          "kw": 800,
+          "vrlaBlocks": 210,
+          "vrlaT": 9.2,
+          "lfpKWh": 288
+        },
+        {
+          "id": "bt_fan_pompa",
+          "label": "BT + fan ve pompa",
+          "kw": 883,
+          "vrlaBlocks": 232,
+          "vrlaT": 10.2,
+          "lfpKWh": 318
+        },
+        {
+          "id": "bt_sogutucu",
+          "label": "BT + fan, pompa ve soğutucu",
+          "kw": 1043,
+          "vrlaBlocks": 274,
+          "vrlaT": 12,
+          "lfpKWh": 376
+        }
+      ]
+    },
+    {
+      "minutes": 10,
+      "loads": [
+        {
+          "id": "bt",
+          "label": "Yalnız BT",
+          "kw": 800,
+          "vrlaBlocks": 257,
+          "vrlaT": 11.3,
+          "lfpKWh": 304
+        },
+        {
+          "id": "bt_fan_pompa",
+          "label": "BT + fan ve pompa",
+          "kw": 883,
+          "vrlaBlocks": 284,
+          "vrlaT": 12.5,
+          "lfpKWh": 335
+        },
+        {
+          "id": "bt_sogutucu",
+          "label": "BT + fan, pompa ve soğutucu",
+          "kw": 1043,
+          "vrlaBlocks": 335,
+          "vrlaT": 14.7,
+          "lfpKWh": 396
+        }
+      ]
+    }
+  ],
+  "life": [
+    {
+      "roomC": 20,
+      "vrlaY": 10,
+      "lfpRuleY": 15,
+      "lfpModelY": 60,
+      "vrlaSets": 2,
+      "lfpSets": 1,
+      "vrla15yBlocks": 464,
+      "lfp15yKWh": 318
+    },
+    {
+      "roomC": 25,
+      "vrlaY": 10,
+      "lfpRuleY": 15,
+      "lfpModelY": 38.9,
+      "vrlaSets": 2,
+      "lfpSets": 1,
+      "vrla15yBlocks": 464,
+      "lfp15yKWh": 318
+    },
+    {
+      "roomC": 30,
+      "vrlaY": 7.1,
+      "lfpRuleY": 12.6,
+      "lfpModelY": 21.5,
+      "vrlaSets": 3,
+      "lfpSets": 2,
+      "vrla15yBlocks": 696,
+      "lfp15yKWh": 636
+    },
+    {
+      "roomC": 35,
+      "vrlaY": 5,
+      "lfpRuleY": 10.6,
+      "lfpModelY": 11.9,
+      "vrlaSets": 3,
+      "lfpSets": 2,
+      "vrla15yBlocks": 696,
+      "lfp15yKWh": 636
+    }
+  ],
+  "upsCell": {
+    "id": "lfp-ups-50",
+    "label": "LFP 50 Ah yüksek akımlı (temsili)",
+    "chemistry": "LFP",
+    "format": "prismatic",
+    "capacityAh": 50,
+    "nominalV": 3.2,
+    "minV": 2.5,
+    "maxV": 3.65,
+    "useMinV": 2.8,
+    "useMaxV": 3.6,
+    "sizeMm": [
+      148,
+      130,
+      27
+    ],
+    "massKg": 1.1,
+    "cycles": 4000,
+    "maxC": 4
+  },
+  "vrlaBlockW": [
+    [
+      2,
+      6207
+    ],
+    [
+      4,
+      5325
+    ],
+    [
+      5,
+      5026
+    ],
+    [
+      6,
+      4794
+    ],
+    [
+      15,
+      3240
+    ]
+  ],
+  "vrlaBlockKg": 43.9,
+  "ageingFactor": 1.25,
+  "lfpPackMassFactor": 1.6
+}
