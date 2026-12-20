@@ -1,4 +1,4 @@
-import { GENERATOR, RECTIFIER, ratings, rectifierEfficiency, type Site } from '../1-equipment'
+import { EQUIPMENT_AIR_C, GENERATOR, RECTIFIER, ratings, rectifierEfficiency, type Site } from '../1-equipment'
 import { fuelLph, generatorLoadShare, inputKW } from './basics'
 import { cooling, ENVELOPE_W_PER_K } from './steady'
 
@@ -48,6 +48,9 @@ export type Sample = {
 export type SimEvent = { min: number; kind: 'grid' | 'ats' | 'gen' | 'battery' | 'site' | 'cooling'; text: string }
 export type SimResult = {
   samples: Sample[]; events: SimEvent[]
+  /** First minute the running site's cabin passes the equipment's exceptional limit (the run goes on: equipment
+   * may throttle or trip there, which the model leaves to the reader). */
+  overheatMin: number | null
   siteDownMin: number | null; shedMin: number | null; genRunH: number; genStarts: number; fuelL: number; genMeanLoadShare: number
   minSoc: number; maxCabinC: number; equivalentCycles: number; pvKWh: number
 }
@@ -92,6 +95,7 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   let siteUp = true
   let shed = false
   let siteDownMin: number | null = null
+  let overheatMin: number | null = null
   let shedMin: number | null = null
   let genRunH = 0
   let genStarts = 0
@@ -207,6 +211,10 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     let removedW = ENVELOPE_W_PER_K * (cabinC - outsideC) + (exchangerOn ? exchanger * Math.max(0, cabinC - outsideC) : 0)
     if (klimaOn) removedW += Math.min(c.klimaKW * 1000, Math.max(0, heatW - ENVELOPE_W_PER_K * (cabinC - outsideC)) + THERMOSTAT_W_PER_K * (cabinC - c.setpointC + 0.5))
     cabinC += ((heatW - removedW) * sc.stepS) / CABIN_HEAT_CAPACITY
+    if (overheatMin === null && siteUp && cabinC > EQUIPMENT_AIR_C.exceptionalHigh) {
+      overheatMin = min
+      note(min, 'cooling', `Kabin ${EQUIPMENT_AIR_C.exceptionalHigh} °C'yi aştı: cihazların istisnai sınırı (ETSI sınıf 3.1).`)
+    }
 
     // Generator bookkeeping.
     let genLoadShare = 0
@@ -230,7 +238,7 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   }
 
   return {
-    samples, events, siteDownMin, shedMin, genRunH, genStarts, fuelL,
+    samples, events, overheatMin, siteDownMin, shedMin, genRunH, genStarts, fuelL,
     genMeanLoadShare: genRunH > 0 ? genLoadSum / genRunH : 0,
     minSoc, maxCabinC, equivalentCycles: dischargeKWh / (capacityKWh * m.usableDoD), pvKWh,
   }

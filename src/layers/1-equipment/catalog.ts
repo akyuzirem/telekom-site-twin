@@ -46,6 +46,11 @@ export const BATTERIES: Record<Chemistry, BatteryModel> = {
   },
 }
 
+/** Air temperature limits for telecom equipment in a temperature-controlled location, °C: ETSI EN 300 019-1-3
+ * V2.4.1, Table 1, class 3.1. The standard notes that the exceptional conditions may follow a failure of the
+ * temperature control, so the exceptional high is the limit for a cabin whose cooling has stopped. */
+export const EQUIPMENT_AIR_C = { normalHigh: 40, exceptionalHigh: 45 }
+
 /** A rectifier module and its efficiency across load: low at light load, flat near half load. */
 export const RECTIFIER = { moduleKW: 3, peakEfficiency: 0.965 }
 export function rectifierEfficiency(loadShare: number) {
