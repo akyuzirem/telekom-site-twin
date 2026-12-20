@@ -12,10 +12,10 @@
       "medianH": 2.9,
       "julyMedianH": 2.5,
       "julyWorstH": 1.9,
-      "heatFirstShare": 1,
+      "heatFirstShare": 0.937,
       "julyHeatFirstShare": 1,
-      "lossUnannounced": 0.0632,
-      "lossAnnounced": 0.4393
+      "lossUnannounced": 0.0623,
+      "lossAnnounced": 0.4347
     },
     {
       "station": "Antalya",
@@ -40,10 +40,10 @@
       "medianH": 4.2,
       "julyMedianH": 4.2,
       "julyWorstH": 2,
-      "heatFirstShare": 0.086,
-      "julyHeatFirstShare": 0.399,
-      "lossUnannounced": 0.0204,
-      "lossAnnounced": 0.3177
+      "heatFirstShare": 0.051,
+      "julyHeatFirstShare": 0.286,
+      "lossUnannounced": 0.0201,
+      "lossAnnounced": 0.3163
     },
     {
       "station": "Antalya",
@@ -54,10 +54,10 @@
       "medianH": 5.1,
       "julyMedianH": 5.1,
       "julyWorstH": 2,
-      "heatFirstShare": 0.103,
-      "julyHeatFirstShare": 0.448,
-      "lossUnannounced": 0.0116,
-      "lossAnnounced": 0.2565
+      "heatFirstShare": 0.085,
+      "julyHeatFirstShare": 0.391,
+      "lossUnannounced": 0.0115,
+      "lossAnnounced": 0.2558
     },
     {
       "station": "Antalya",
@@ -68,10 +68,10 @@
       "medianH": 4.2,
       "julyMedianH": 4.2,
       "julyWorstH": 1.4,
-      "heatFirstShare": 0.034,
-      "julyHeatFirstShare": 0.236,
-      "lossUnannounced": 0.0195,
-      "lossAnnounced": 0.3135
+      "heatFirstShare": 0.025,
+      "julyHeatFirstShare": 0.16,
+      "lossUnannounced": 0.0194,
+      "lossAnnounced": 0.313
     },
     {
       "station": "Antalya",
@@ -82,10 +82,10 @@
       "medianH": 5.1,
       "julyMedianH": 5.1,
       "julyWorstH": 1.4,
-      "heatFirstShare": 0.047,
-      "julyHeatFirstShare": 0.292,
-      "lossUnannounced": 0.0102,
-      "lossAnnounced": 0.2485
+      "heatFirstShare": 0.033,
+      "julyHeatFirstShare": 0.226,
+      "lossUnannounced": 0.0101,
+      "lossAnnounced": 0.2481
     },
     {
       "station": "Diyarbakır",
@@ -96,10 +96,10 @@
       "medianH": 3.1,
       "julyMedianH": 2.5,
       "julyWorstH": 1.9,
-      "heatFirstShare": 0.881,
+      "heatFirstShare": 0.744,
       "julyHeatFirstShare": 1,
-      "lossUnannounced": 0.0552,
-      "lossAnnounced": 0.4119
+      "lossUnannounced": 0.054,
+      "lossAnnounced": 0.4062
     },
     {
       "station": "Diyarbakır",
@@ -110,10 +110,10 @@
       "medianH": 3.1,
       "julyMedianH": 2.5,
       "julyWorstH": 1.9,
-      "heatFirstShare": 0.986,
+      "heatFirstShare": 0.914,
       "julyHeatFirstShare": 1,
-      "lossUnannounced": 0.0547,
-      "lossAnnounced": 0.4083
+      "lossUnannounced": 0.0542,
+      "lossAnnounced": 0.4042
     },
     {
       "station": "Diyarbakır",
@@ -123,25 +123,25 @@
       "julyPreHotShare": 0,
       "medianH": 4.2,
       "julyMedianH": 4.2,
+      "julyWorstH": 2,
+      "heatFirstShare": 0.11,
+      "julyHeatFirstShare": 0.403,
+      "lossUnannounced": 0.025,
+      "lossAnnounced": 0.3284
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Klima + DC eşanjör",
+      "chemistry": "lfp",
+      "preHotShare": 0,
+      "julyPreHotShare": 0,
+      "medianH": 5.1,
+      "julyMedianH": 5.1,
       "julyWorstH": 2,
       "heatFirstShare": 0.132,
       "julyHeatFirstShare": 0.48,
-      "lossUnannounced": 0.0252,
-      "lossAnnounced": 0.3292
-    },
-    {
-      "station": "Diyarbakır",
-      "layout": "Klima + DC eşanjör",
-      "chemistry": "lfp",
-      "preHotShare": 0,
-      "julyPreHotShare": 0,
-      "medianH": 5.1,
-      "julyMedianH": 4.7,
-      "julyWorstH": 2,
-      "heatFirstShare": 0.146,
-      "julyHeatFirstShare": 0.508,
-      "lossUnannounced": 0.0169,
-      "lossAnnounced": 0.2711
+      "lossUnannounced": 0.0168,
+      "lossAnnounced": 0.2704
     },
     {
       "station": "Diyarbakır",
@@ -152,66 +152,66 @@
       "medianH": 4.2,
       "julyMedianH": 4.2,
       "julyWorstH": 1.9,
-      "heatFirstShare": 0.041,
-      "julyHeatFirstShare": 0.265,
-      "lossUnannounced": 0.0196,
-      "lossAnnounced": 0.3136
-    },
-    {
-      "station": "Diyarbakır",
-      "layout": "Yalnız DC eşanjör",
-      "chemistry": "lfp",
-      "preHotShare": 0.187,
-      "julyPreHotShare": 0.605,
-      "medianH": 5.1,
-      "julyMedianH": 5.1,
-      "julyWorstH": 1.9,
-      "heatFirstShare": 0.054,
-      "julyHeatFirstShare": 0.316,
-      "lossUnannounced": 0.0103,
-      "lossAnnounced": 0.2492
-    },
-    {
-      "station": "Ankara",
-      "layout": "Yalnız klima",
-      "chemistry": "vrla",
-      "preHotShare": 0,
-      "julyPreHotShare": 0,
-      "medianH": 3.3,
-      "julyMedianH": 2.8,
-      "julyWorstH": 2.1,
-      "heatFirstShare": 0.874,
-      "julyHeatFirstShare": 1,
-      "lossUnannounced": 0.0473,
-      "lossAnnounced": 0.3975
-    },
-    {
-      "station": "Ankara",
-      "layout": "Yalnız klima",
-      "chemistry": "lfp",
-      "preHotShare": 0,
-      "julyPreHotShare": 0,
-      "medianH": 3.3,
-      "julyMedianH": 2.8,
-      "julyWorstH": 2.1,
-      "heatFirstShare": 0.994,
-      "julyHeatFirstShare": 1,
-      "lossUnannounced": 0.0468,
-      "lossAnnounced": 0.3938
-    },
-    {
-      "station": "Ankara",
-      "layout": "Klima + DC eşanjör",
-      "chemistry": "vrla",
-      "preHotShare": 0,
-      "julyPreHotShare": 0,
-      "medianH": 4.2,
-      "julyMedianH": 4.2,
-      "julyWorstH": 2.7,
       "heatFirstShare": 0.028,
-      "julyHeatFirstShare": 0.117,
-      "lossUnannounced": 0.0174,
-      "lossAnnounced": 0.3099
+      "julyHeatFirstShare": 0.173,
+      "lossUnannounced": 0.0194,
+      "lossAnnounced": 0.3129
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Yalnız DC eşanjör",
+      "chemistry": "lfp",
+      "preHotShare": 0.187,
+      "julyPreHotShare": 0.605,
+      "medianH": 5.1,
+      "julyMedianH": 5.1,
+      "julyWorstH": 1.9,
+      "heatFirstShare": 0.042,
+      "julyHeatFirstShare": 0.276,
+      "lossUnannounced": 0.0103,
+      "lossAnnounced": 0.2486
+    },
+    {
+      "station": "Ankara",
+      "layout": "Yalnız klima",
+      "chemistry": "vrla",
+      "preHotShare": 0,
+      "julyPreHotShare": 0,
+      "medianH": 3.3,
+      "julyMedianH": 2.8,
+      "julyWorstH": 2.1,
+      "heatFirstShare": 0.743,
+      "julyHeatFirstShare": 1,
+      "lossUnannounced": 0.0461,
+      "lossAnnounced": 0.3916
+    },
+    {
+      "station": "Ankara",
+      "layout": "Yalnız klima",
+      "chemistry": "lfp",
+      "preHotShare": 0,
+      "julyPreHotShare": 0,
+      "medianH": 3.3,
+      "julyMedianH": 2.8,
+      "julyWorstH": 2.1,
+      "heatFirstShare": 0.905,
+      "julyHeatFirstShare": 1,
+      "lossUnannounced": 0.0463,
+      "lossAnnounced": 0.3893
+    },
+    {
+      "station": "Ankara",
+      "layout": "Klima + DC eşanjör",
+      "chemistry": "vrla",
+      "preHotShare": 0,
+      "julyPreHotShare": 0,
+      "medianH": 4.2,
+      "julyMedianH": 4.2,
+      "julyWorstH": 2.7,
+      "heatFirstShare": 0.011,
+      "julyHeatFirstShare": 0.04,
+      "lossUnannounced": 0.0173,
+      "lossAnnounced": 0.3092
     },
     {
       "station": "Ankara",
@@ -222,10 +222,10 @@
       "medianH": 5.1,
       "julyMedianH": 5.1,
       "julyWorstH": 2.7,
-      "heatFirstShare": 0.038,
-      "julyHeatFirstShare": 0.165,
+      "heatFirstShare": 0.026,
+      "julyHeatFirstShare": 0.109,
       "lossUnannounced": 0.008,
-      "lossAnnounced": 0.2446
+      "lossAnnounced": 0.2441
     },
     {
       "station": "Ankara",
@@ -236,10 +236,10 @@
       "medianH": 4.2,
       "julyMedianH": 4.2,
       "julyWorstH": 1.6,
-      "heatFirstShare": 0.018,
-      "julyHeatFirstShare": 0.103,
-      "lossUnannounced": 0.0181,
-      "lossAnnounced": 0.3107
+      "heatFirstShare": 0.014,
+      "julyHeatFirstShare": 0.097,
+      "lossUnannounced": 0.018,
+      "lossAnnounced": 0.3105
     },
     {
       "station": "Ankara",
@@ -250,10 +250,10 @@
       "medianH": 5.1,
       "julyMedianH": 5.1,
       "julyWorstH": 1.6,
-      "heatFirstShare": 0.023,
-      "julyHeatFirstShare": 0.13,
+      "heatFirstShare": 0.017,
+      "julyHeatFirstShare": 0.097,
       "lossUnannounced": 0.0085,
-      "lossAnnounced": 0.2445
+      "lossAnnounced": 0.2442
     },
     {
       "station": "Erzurum",
@@ -261,13 +261,13 @@
       "chemistry": "vrla",
       "preHotShare": 0,
       "julyPreHotShare": 0,
-      "medianH": 3.9,
+      "medianH": 4.3,
       "julyMedianH": 3.1,
       "julyWorstH": 2.2,
-      "heatFirstShare": 0.657,
-      "julyHeatFirstShare": 1,
-      "lossUnannounced": 0.0341,
-      "lossAnnounced": 0.3583
+      "heatFirstShare": 0.511,
+      "julyHeatFirstShare": 0.964,
+      "lossUnannounced": 0.0328,
+      "lossAnnounced": 0.352
     },
     {
       "station": "Erzurum",
@@ -278,10 +278,10 @@
       "medianH": 3.9,
       "julyMedianH": 3.1,
       "julyWorstH": 2.2,
-      "heatFirstShare": 0.825,
+      "heatFirstShare": 0.69,
       "julyHeatFirstShare": 1,
-      "lossUnannounced": 0.032,
-      "lossAnnounced": 0.3411
+      "lossUnannounced": 0.0314,
+      "lossAnnounced": 0.3356
     },
     {
       "station": "Erzurum",
@@ -295,7 +295,7 @@
       "heatFirstShare": 0,
       "julyHeatFirstShare": 0,
       "lossUnannounced": 0.0169,
-      "lossAnnounced": 0.308
+      "lossAnnounced": 0.3079
     },
     {
       "station": "Erzurum",
@@ -306,7 +306,7 @@
       "medianH": 5.1,
       "julyMedianH": 5.1,
       "julyWorstH": 5.1,
-      "heatFirstShare": 0.001,
+      "heatFirstShare": 0,
       "julyHeatFirstShare": 0,
       "lossUnannounced": 0.0072,
       "lossAnnounced": 0.2404
@@ -334,7 +334,7 @@
       "medianH": 5.1,
       "julyMedianH": 5.1,
       "julyWorstH": 5.1,
-      "heatFirstShare": 0.002,
+      "heatFirstShare": 0.001,
       "julyHeatFirstShare": 0,
       "lossUnannounced": 0.0073,
       "lossAnnounced": 0.2406

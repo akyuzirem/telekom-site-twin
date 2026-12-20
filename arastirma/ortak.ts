@@ -1,0 +1,88 @@
+// Shared pieces of the outage studies: real hourly air temperatures and a year of outages through the twin.
+import { gunzipSync } from 'node:zlib'
+import { cloneSite, type Site, templateById } from '../src/layers/1-equipment'
+import { type Scenario, simulate } from '../src/layers/3-calc'
+
+export const STATIONS = [
+  { name: 'Antalya', id: '173000' },
+  { name: 'Diyarbakır', id: '172800' },
+  { name: 'Ankara', id: '171300' },
+  { name: 'Erzurum', id: '170960' },
+]
+export const YEAR = 2024
+const UTC_OFFSET_H = 3
+/** Outages start every this many hours through the year. */
+export const START_EVERY_H = 3
+/** Each run follows the outage this long; a site still up at the end counts as lasting at least this long. */
+export const RUN_H = 12
+/** Mean outage durations in Turkey, 2024 (TEDAŞ 2024 sector report, Figures 13–16): unannounced 1099 min / 17.8,
+ * announced 721 min / 3.37. Durations are taken as exponential around these means (an assumption: the report gives
+ * means only). */
+export const MEAN_UNANNOUNCED_MIN = 1099 / 17.8
+export const MEAN_ANNOUNCED_MIN = 721 / 3.37
+
+export type Layout = { id: string; name: string; cooling: Site['cooling'] }
+export const LAYOUTS: Layout[] = [
+  { id: 'klima', name: 'Yalnız klima', cooling: { type: 'klima', klimaKW: 2.5, cop: 3, exchangerWPerK: 0, fanKW: 0, setpointC: 25 } },
+  { id: 'hibrit', name: 'Klima + DC eşanjör', cooling: { type: 'hibrit', klimaKW: 2.5, cop: 3, exchangerWPerK: 80, fanKW: 0.15, setpointC: 25 } },
+  { id: 'esanjor', name: 'Yalnız DC eşanjör', cooling: { type: 'esanjor', klimaKW: 0, cop: 3, exchangerWPerK: 80, fanKW: 0.15, setpointC: 35 } },
+]
+
+/** Hourly air temperature for a year in local time (UTC+3), gaps filled linearly. NOAA ISD-lite. */
+export async function hourly(station: string): Promise<number[]> {
+  const url = `https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/${YEAR}/${station}-99999-${YEAR}.gz`
+  const text = gunzipSync(Buffer.from(await (await fetch(url)).arrayBuffer())).toString()
+  const hours = 366 * 24
+  const t: (number | null)[] = new Array(hours).fill(null)
+  for (const line of text.split('\n')) {
+    const f = line.trim().split(/\s+/)
+    if (f.length < 5 || f[4] === '-9999') continue
+    const at = (Date.UTC(+f[0], +f[1] - 1, +f[2], +f[3]) - Date.UTC(YEAR, 0, 1)) / 3_600_000 + UTC_OFFSET_H
+    if (at >= 0 && at < hours) t[at] = +f[4] / 10
+  }
+  const known = t.flatMap((v, i) => (v === null ? [] : [i]))
+  return t.map((v, i) => {
+    if (v !== null) return v
+    const after = known.find((k) => k > i) ?? known[known.length - 1]
+    const before = [...known].reverse().find((k) => k < i) ?? known[0]
+    if (after === before) return t[after] as number
+    return (t[before] as number) + (((t[after] as number) - (t[before] as number)) * (i - before)) / (after - before)
+  })
+}
+
+/** The rural template with a cooling layout and battery chemistry, health 90 %, no generator. */
+export function ruralSite(layout: Layout, chemistry: 'vrla' | 'lfp'): Site {
+  const s = cloneSite(templateById('kirsal').site)
+  s.cooling = { ...layout.cooling }
+  s.battery = { ...s.battery, chemistry, soh: 0.9 }
+  s.generator = { ...s.generator, installed: false }
+  return s
+}
+
+export type Run = { day: number; hour: number; outsideC: number; heatMin: number | null; batteryMin: number | null; shedMin: number | null }
+
+/** An outage starting every START_EVERY_H hours of the year, each followed for RUN_H hours. */
+export function runs(s: Site, temps: number[], extra: Partial<Scenario> = {}): Run[] {
+  const out: Run[] = []
+  for (let at = 0; at + RUN_H + 1 < temps.length; at += START_EVERY_H) {
+    const startHour = at % 24
+    const outsideAt = (hour: number) => {
+      const i = at + ((hour - startHour + 24) % 24)
+      const lo = Math.floor(i)
+      return temps[lo] + (temps[Math.min(lo + 1, temps.length - 1)] - temps[lo]) * (i - lo)
+    }
+    const r = simulate(s, {
+      hours: RUN_H, startHour, outsideAt, outage: { startMin: 0, durationMin: RUN_H * 60 }, generatorFails: true, stepS: 60, ...extra,
+    })
+    out.push({ day: Math.floor(at / 24), hour: startHour, outsideC: temps[at], heatMin: r.overheatMin, batteryMin: r.siteDownMin, shedMin: r.shedMin })
+  }
+  return out
+}
+
+/** Minutes until the site is lost, to heat or to the battery. */
+export const lostAt = (r: Run) => Math.min(r.heatMin ?? Number.POSITIVE_INFINITY, r.batteryMin ?? Number.POSITIVE_INFINITY)
+export const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)]
+export const july = (r: Run) => r.day >= 182 && r.day < 213
+export const hours = (m: number) => (Number.isNaN(m) ? null : Number.isFinite(m) ? +(m / 60).toFixed(1) : null)
+/** Chance that an outage of exponential length around a mean outlasts the site, over all start times. */
+export const lossChance = (rs: Run[], meanMin: number) => rs.reduce((sum, r) => sum + Math.exp(-lostAt(r) / meanMin), 0) / rs.length

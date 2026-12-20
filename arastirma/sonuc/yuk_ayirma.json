@@ -1,0 +1,247 @@
+{
+  "year": 2024,
+  "runH": 12,
+  "startEveryH": 3,
+  "results": [
+    {
+      "station": "Antalya",
+      "layout": "Yalnız klima",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 2.5,
+      "julyMedianFullH": 2.5,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.503,
+      "yearLossAnnounced": 0.435
+    },
+    {
+      "station": "Antalya",
+      "layout": "Yalnız klima",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 2.9,
+      "julyMedianFullH": 1.9,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.456,
+      "yearLossAnnounced": 0.376
+    },
+    {
+      "station": "Antalya",
+      "layout": "Yalnız klima",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 3.6,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.373,
+      "yearLossAnnounced": 0.287
+    },
+    {
+      "station": "Antalya",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 4.2,
+      "julyMedianFullH": 3.4,
+      "julyHeatFirstShare": 0.286,
+      "julyLossAnnounced": 0.355,
+      "yearLossAnnounced": 0.316
+    },
+    {
+      "station": "Antalya",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 4.4,
+      "julyMedianFullH": 2.4,
+      "julyHeatFirstShare": 0.181,
+      "julyLossAnnounced": 0.308,
+      "yearLossAnnounced": 0.305
+    },
+    {
+      "station": "Antalya",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 5.5,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 0.185,
+      "julyLossAnnounced": 0.238,
+      "yearLossAnnounced": 0.216
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Yalnız klima",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 2.5,
+      "julyMedianFullH": 2.5,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.503,
+      "yearLossAnnounced": 0.406
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Yalnız klima",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 2.8,
+      "julyMedianFullH": 1.8,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.455,
+      "yearLossAnnounced": 0.358
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Yalnız klima",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 3.6,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.373,
+      "yearLossAnnounced": 0.27
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 4.2,
+      "julyMedianFullH": 3.4,
+      "julyHeatFirstShare": 0.403,
+      "julyLossAnnounced": 0.384,
+      "yearLossAnnounced": 0.328
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 4.2,
+      "julyMedianFullH": 2.3,
+      "julyHeatFirstShare": 0.343,
+      "julyLossAnnounced": 0.338,
+      "yearLossAnnounced": 0.314
+    },
+    {
+      "station": "Diyarbakır",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 5.5,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 0.339,
+      "julyLossAnnounced": 0.263,
+      "yearLossAnnounced": 0.224
+    },
+    {
+      "station": "Ankara",
+      "layout": "Yalnız klima",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 2.8,
+      "julyMedianFullH": 2.8,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.47,
+      "yearLossAnnounced": 0.392
+    },
+    {
+      "station": "Ankara",
+      "layout": "Yalnız klima",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 3.2,
+      "julyMedianFullH": 2,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.413,
+      "yearLossAnnounced": 0.339
+    },
+    {
+      "station": "Ankara",
+      "layout": "Yalnız klima",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 4.1,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 1,
+      "julyLossAnnounced": 0.323,
+      "yearLossAnnounced": 0.249
+    },
+    {
+      "station": "Ankara",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 4.2,
+      "julyMedianFullH": 3.4,
+      "julyHeatFirstShare": 0.04,
+      "julyLossAnnounced": 0.313,
+      "yearLossAnnounced": 0.309
+    },
+    {
+      "station": "Ankara",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 4.2,
+      "julyMedianFullH": 3.4,
+      "julyHeatFirstShare": 0.004,
+      "julyLossAnnounced": 0.296,
+      "yearLossAnnounced": 0.305
+    },
+    {
+      "station": "Ankara",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 5.5,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 0.008,
+      "julyLossAnnounced": 0.211,
+      "yearLossAnnounced": 0.211
+    },
+    {
+      "station": "Erzurum",
+      "layout": "Yalnız klima",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 3.1,
+      "julyMedianFullH": 3.1,
+      "julyHeatFirstShare": 0.964,
+      "julyLossAnnounced": 0.42,
+      "yearLossAnnounced": 0.352
+    },
+    {
+      "station": "Erzurum",
+      "layout": "Yalnız klima",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 3.8,
+      "julyMedianFullH": 2.3,
+      "julyHeatFirstShare": 0.875,
+      "julyLossAnnounced": 0.354,
+      "yearLossAnnounced": 0.313
+    },
+    {
+      "station": "Erzurum",
+      "layout": "Yalnız klima",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 5.2,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 0.702,
+      "julyLossAnnounced": 0.264,
+      "yearLossAnnounced": 0.222
+    },
+    {
+      "station": "Erzurum",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Yalnız LVD-1 (bugünkü)",
+      "julyMedianLostH": 4.2,
+      "julyMedianFullH": 3.4,
+      "julyHeatFirstShare": 0,
+      "julyLossAnnounced": 0.308,
+      "yearLossAnnounced": 0.308
+    },
+    {
+      "station": "Erzurum",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kabin 40 °C olunca",
+      "julyMedianLostH": 4.2,
+      "julyMedianFullH": 3.4,
+      "julyHeatFirstShare": 0,
+      "julyLossAnnounced": 0.307,
+      "yearLossAnnounced": 0.307
+    },
+    {
+      "station": "Erzurum",
+      "layout": "Klima + DC eşanjör",
+      "policy": "Kesinti başlar başlamaz",
+      "julyMedianLostH": 5.5,
+      "julyMedianFullH": 0,
+      "julyHeatFirstShare": 0,
+      "julyLossAnnounced": 0.211,
+      "yearLossAnnounced": 0.211
+    }
+  ]
+}
