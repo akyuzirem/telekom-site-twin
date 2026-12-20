@@ -15,7 +15,7 @@ const props = defineProps<{
   color: string
   startHour: number
   cursor?: number
-  refs?: { value: number; label: string }[]
+  refs?: { value: number; label: string; end?: boolean }[]
   bands?: { from: number; to: number; label: string }[]
 }>()
 
@@ -58,7 +58,7 @@ const current = computed(() => {
     <text :x="left - 6" :y="y(min) + 4" class="tick end">{{ number(min, 0) }}</text>
     <g v-for="r in refs ?? []" :key="r.label">
       <line :x1="left" :x2="W - right" :y1="y(r.value)" :y2="y(r.value)" class="ref"/>
-      <text :x="left + 6" :y="y(r.value) - 4" class="ref-label">{{ r.label }}</text>
+      <text :x="r.end ? W - right - 6 : left + 6" :y="y(r.value) - 4" class="ref-label" :text-anchor="r.end ? 'end' : 'start'">{{ r.label }}</text>
     </g>
     <path :d="path" class="line" :style="{ stroke: color }"/>
     <line v-if="cursor !== undefined" :x1="x(cursor)" :x2="x(cursor)" :y1="y0 - 4" :y2="bottom" class="cursor"/>
