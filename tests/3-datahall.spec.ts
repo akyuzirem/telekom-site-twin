@@ -25,12 +25,16 @@ test('heat is conserved: what the IT gives off is stored or carried away by the 
   expect(r.storedKJ + r.chillerKJ).toBeCloseTo(pKW * baseline.durationS, -2)
 })
 
-test('fans and pumps on UPS remove the first spike; a tank lowers the second', () => {
+test('fans and pumps on UPS lower the first spike; with stored cold water they remove it', () => {
   const first = (r: ReturnType<typeof hallOutage>) => Math.max(...r.samples.filter((x) => x.s <= 60).map((x) => x.airC))
+  const ups = { ...baseline, fansOnUps: true, pumpsOnUps: true }
   const onGen = hallOutage(hall, baseline)
-  const onUps = hallOutage(hall, { ...baseline, fansOnUps: true, pumpsOnUps: true })
-  expect(first(onGen)).toBeGreaterThan(first(onUps) + 3)
-  const tank = hallOutage({ ...hall, tankM3: 5 }, { ...baseline, fansOnUps: true, pumpsOnUps: true })
+  const onUps = hallOutage(hall, ups)
+  // The pipes alone hold little cold water, so the spike before the generator is only lowered...
+  expect(first(onUps)).toBeLessThan(first(onGen) - 1)
+  // ...a tank the coils can draw on at once keeps the room at its set point through the first minute.
+  const tank = hallOutage({ ...hall, tankM3: 2.3 }, ups)
+  expect(first(tank)).toBeLessThan(hall.roomC + 0.5)
   expect(tank.peakC).toBeLessThan(onUps.peakC)
 })
 
