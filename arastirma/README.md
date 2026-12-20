@@ -208,3 +208,80 @@ Sıklık elimizde olduğu için yeni bir ölçü hesaplanabiliyor: **bir sahanı
 - Süreler yine ortalama etrafında üstel dağılımlı varsayıldı; ELDER de yalnız toplamları veriyor.
 - Sıklıklar raporda tek ondalıkla veriliyor. Ankara'da bildirimli kesinti az olduğu için (1,4) ortalama sürede birkaç yüzdelik yuvarlama hatası var.
 
+## Aşama 2: Veri merkezi — soğutma kesintide ne kadar dayanır?
+
+Telekom kabininde bulduğumuz şey şuydu: sahayı akü değil, duran soğutma düşürüyor. Aynı soru veri merkezinde daha keskin. Sunucular UPS'ten beslenir ve kesintiyi hiç görmez, ama soğutma (klima santrali fanları, soğuk su pompaları, soğutucu/chiller) genelde UPS'te değildir. Jeneratör devreye girse bile soğutucunun yeniden kalkması dakikalar sürer. Bu sürede salonun sıcaklığı ASHRAE'nin A1 sınıfı izin verilen sınırı olan 32 °C'yi aşabilir.
+
+### Model
+
+İkize yeni bir hesap eklendi: [`src/layers/3-calc/datahall.ts`](../src/layers/3-calc/datahall.ts). Salon üç ısı deposuyla temsil ediliyor; her birinin tek bir sıcaklığı var:
+
+- **Salon havası** (oda + yükseltilmiş döşeme altı): ısı sığası hacimden hesaplanıyor.
+- **BT ekipmanının katı kısımları** (şasi, kart, raf): sunucuların ürettiği ısı önce buraya giriyor, sonra havaya geçiyor. Hava ısındıkça sunucu ısısını havaya daha zor verir ve fazlası kendi kütlesinde birikir.
+- **Soğuk su** (borular ve varsa depo): soğutma serpantinleri ısıyı havadan suya taşır. Soğutucu yeniden kalkınca bu ısıyı sudan alır.
+
+Denklemler telekom kabinindekiyle aynı türden, yalnız üç düğümlü:
+
+> C_katı · dT_katı/dt = P_BT − G · (T_katı − T_hava)
+> C_hava · dT_hava/dt = G · (T_katı − T_hava) − Q_serpantin
+> C_su · dT_su/dt = Q_serpantin − Q_soğutucu
+
+Fan ve pompalar ya UPS'te (hiç durmaz) ya da jeneratörde (jeneratör gelene kadar durur). Soğutucu ancak jeneratör geldikten ve yeniden kalkış süresi dolduktan sonra çalışır, tam kapasiteye de birkaç dakikada çıkar. 5 test modeli denetliyor: kesinti yokken sıcaklık sabit kalıyor; soğutma durduğu anda havanın ısınma hızı P/C_hava; enerji korunuyor (üretilen ısı = depolanan + soğutucunun aldığı); fan ve pompalar UPS'teyse ilk sıçrama yok oluyor.
+
+### Kalibrasyon ve doğrulama
+
+Model, bu konudaki en net yayımlanmış çalışmaya, [Schneider Electric White Paper 179](https://www.sustainabilitymatters.net.au/content/sustainability/white-paper/data-centre-temperature-rise-during-a-cooling-system-outage-303657868/download) (Lin, Zhang, VanGilder, 2013) çalışmasına kalibre edildi. Bu çalışma bir örnek salonun bütün ölçülerini veriyor: 30 × 24 × 4 m, 100 kabin, kabin başına 545 kg ve 4 kW, soğuk su 7,2 °C. Bilinmeyen dört değer en küçük kareler yöntemiyle (Nelder–Mead araması) bulundu ([`vm_kalibrasyon.ts`](vm_kalibrasyon.ts), sonuç: [`sonuc/vm_kalibrasyon.json`](sonuc/vm_kalibrasyon.json)). Hedef olarak çalışmanın Şekil 4 ve 5'teki eğrilerinden okunan 8 sıcaklık tepesi kullanıldı.
+
+| Bulunan değer | Sonuç | Yorum |
+|---|---|---|
+| Katı kısımların özgül ısısı | 0,64 kJ/(kg·K) | Çelik (0,49) ile alüminyum (0,90) arasında |
+| Katıdan havaya ısı yolu | kabin başına 0,50 kW/K | Normal işletmede sunucu içi, havadan 8 °C sıcak |
+| Borulardaki soğuk su | 0,1 m³ | Küçük: borular tek başına kısa bir tampon |
+| Soğutucunun tam kapasiteye çıkışı | 2,0 dk | Çalışmanın eğrilerinde tepeler soğutucu kalktıktan 1,5–2 dk sonra geliyor |
+
+**Uyum:** 8 eğri noktasında ortalama karesel hata 0,86 °C.
+
+**Doğrulama:** Çalışmanın Tablo 2'si (32 °C'yi korumak için gereken soğuk su deposu) kalibrasyona hiç girmedi; modelin doğruluğunu sınamak için ayrı tutuldu. Model eğilimi doğru veriyor (yoğunluk arttıkça ve soğutucu yavaşladıkça depo büyüyor), ama gereken hacmi %15–42 küçük buluyor. Bu yüzden model depo boyutlandırmak için değil, önlemleri karşılaştırmak ve sınırın ne zaman aşıldığını bulmak için kullanıldı. Aşağıdaki depo hacimleri "en az" diye okunmalı.
+
+### Deney
+
+[`vm_calisma.ts`](vm_calisma.ts): 100 kabinlik aynı salon, kabin başına 4, 8, 12, 20 ve 30 kW (12 kW'ın üstü kalibrasyonun dışında, bir dışa kestirim). Altı önlem düzeni ve iki jeneratör süresi: çalışmadaki 60 s ve hızlı bir 10 s ([bir deney çalışması](https://par.nsf.gov/servlets/purl/10074935) jeneratörün soğutmayı geri getirmesinin 10–20 s veya daha uzun sürebileceğini belirtiyor). Çıktı: [`sonuc/vm_calisma.json`](sonuc/vm_calisma.json).
+
+**Salon 32 °C'yi kaç saniyede aşıyor? (jeneratör 60 s)**
+
+| Önlem | 4 kW | 8 kW | 12 kW | 20 kW | 30 kW |
+|---|---|---|---|---|---|
+| Temel: fan ve pompalar jeneratörde, standart soğutucu (12 dk) | 110 | 27 | 17 | 10 | 7 |
+| Fan ve pompalar UPS'te | 94 | 40 | 26 | 15 | 10 |
+| Hızlı soğutucu (5 dk) | 110 | 27 | 17 | 10 | 7 |
+| 2,3 m³ soğuk su deposu | 612 | 27 | 17 | 10 | 7 |
+| UPS + hızlı soğutucu + 2,3 m³ depo | aşmıyor | 252 | 158 | 90 | 59 |
+
+**32 °C'nin üstünde geçen süre (dakika, jeneratör 60 s):** temel düzende 15–27 dk; hızlı soğutucuyla 6–9 dk; üç önlem birlikte 0–11 dk.
+
+**Depo + hızlı jeneratör (10 s):** 8 kW'ta 254 s, 12 kW'ta 159 s, ama 20 kW'ta yine 10 s.
+
+**Batarya tarafı:** Fan ve pompaları UPS'e almak, BT yükünün yaklaşık %10'u kadar ek güç demek (fanlar %9,4, pompalar %1,0; hava debisi × basınç / verim ile hesaplandı, temsilî değerler). Soğutucunun kendisini de UPS'e almak bunu yaklaşık %30'a çıkarıyor. UPS aküsü güçle boyutlandığı için ek akü de aynı oranda.
+
+**Bulgular:**
+
+1. **Veri merkezinde de sınırı akü değil soğutma belirliyor.** UPS aküsü genelde 5–10 dakikalık; salon ise kabin başına 8 kW'ta 27 saniyede, 20 kW'ta 10 saniyede 32 °C'yi aşıyor. Akü yetiyor, soğutma yetmiyor.
+2. **Tek başına hiçbir önlem yetmiyor.** Yalnız fanları UPS'e almak, yalnız hızlı soğutucu ya da yalnız depo 8 kW ve üstünde sınırı ancak saniyeler öteliyor. Hızlı soğutucu sınırın üstünde geçen süreyi kısaltıyor ama aşılmasını engellemiyor.
+3. **Önlemler birbirini tamamlıyor.** Depodaki soğuk su ancak fan ve pompalar çalışıyorsa kullanılabiliyor. Fan ve pompalar UPS'te değilse depo, jeneratör gelene kadar işe yaramıyor. Üçü birlikte sınırı 8 kW'ta 4 dakikaya, 12 kW'ta 2,6 dakikaya öteliyor.
+4. **Yoğunluk arttıkça jeneratör hızı da yetmiyor.** 10 s'de devreye giren bir jeneratör 8–12 kW'ta deponun işe yaramasını sağlıyor, ama 20 kW ve üstünde salon 10 saniyeden önce sınırı aşıyor. Orada fan ve pompaların UPS'te olması zorunlu.
+5. **Telekomdaki sonucun aynısı:** Çözüm aküyü büyütmek değil, aküden soğutmanın hareketli kısımlarını (fan, pompa) beslemek ve soğuğu önceden depolamak. Bunun akü bedeli BT yükünün yaklaşık %10'u.
+
+**Gereken soğuk su deposu, fan ve pompalar UPS'te (en az, m³):**
+
+| Kabin başına | 4 kW | 8 kW | 12 kW | 20 kW | 30 kW |
+|---|---|---|---|---|---|
+| Standart soğutucu (12 dk) | 3,3 | 9,1 | 15,3 | 28 | 44 |
+| Hızlı soğutucu (5 dk) | 1,1 | 3,6 | 6,4 | 12 | 19 |
+
+**Sınırlar:**
+- Salon tek bir hava sıcaklığıyla modellendi. Gerçekte sıcak hava sunucu girişlerine geri döner ve bazı kabinler ortalamadan daha önce ısınır; çalışmanın CFD sonucu soğuk koridorların birkaç dakikada sıcak koridordan da sıcak olabildiğini gösteriyor.
+- 12 kW'ın üstü kalibrasyonun dışında. 30 kW ve üstü kabinler genelde sıvı soğutmalı; bu model hava tarafını anlatıyor.
+- Model, çalışmanın Tablo 2'sine göre depoyu %15–42 küçük buluyor; depo hacimleri alt sınır.
+- Sıcaklık tepeleri yüksek yoğunlukta (50 °C üstü) fiziksel anlamını yitiriyor: sunucular çok önce yavaşlar veya kapanır. Bu yüzden ana ölçü 32 °C'ye kadar geçen süre.
+- Fan, pompa ve soğutucu güçleri temsilî tasarım değerleriyle hesaplandı.
+
