@@ -30,13 +30,17 @@ export type Scenario = {
   genStopSoc: number
   /** State of charge at the start of the run. */
   startSoc: number
+  /** When the non-critical load is shed on battery: at the low voltage disconnect only ('lvd'), as soon as the site is
+   * on battery ('outage'), or once the cabin passes the equipment's normal limit ('heat', the disconnect still
+   * applies). Shed equipment no longer heats the cabin. */
+  shedOn: 'lvd' | 'outage' | 'heat'
   /** Simulation step, seconds. */
   stepS: number
 }
 
 export const DEFAULT_SCENARIO: Scenario = {
   hours: 12, startHour: 14, outsideAt: () => 30, outage: { startMin: 30, durationMin: 240 }, generatorFails: false,
-  atsStartDelayS: 10, retransferMin: 5, cooldownMin: 5, genStartSoc: 0.3, genStopSoc: 0.9, startSoc: 1, stepS: 30,
+  atsStartDelayS: 10, retransferMin: 5, cooldownMin: 5, genStartSoc: 0.3, genStopSoc: 0.9, startSoc: 1, shedOn: 'lvd', stepS: 30,
 }
 
 export type Sample = {
@@ -187,7 +191,13 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     pvKWh += Math.min(pvKW, loadKW + Math.max(0, batteryKW)) * stepH
 
     // Low voltage disconnect: shed the non-critical load first, then the whole site.
-    if (!shed && siteUp && soc <= shedSoc && !acOn) { shed = true; shedMin ??= min; note(min, 'battery', 'LVD-1: kritik olmayan yükler ayrıldı.') }
+    if (!shed && siteUp && !acOn) {
+      const why = soc <= shedSoc ? 'LVD-1: kritik olmayan yükler ayrıldı.'
+        : sc.shedOn === 'outage' ? 'Saha aküde: kritik olmayan yükler hemen ayrıldı.'
+        : sc.shedOn === 'heat' && cabinC > EQUIPMENT_AIR_C.normalHigh ? `Kabin ${EQUIPMENT_AIR_C.normalHigh} °C'yi geçti: ısıyı azaltmak için kritik olmayan yükler ayrıldı.`
+        : null
+      if (why) { shed = true; shedMin ??= min; note(min, 'battery', why) }
+    }
     if (siteUp && soc <= socMin && !acOn) {
       siteUp = false; siteDownMin ??= min; soc = socMin
       note(min, 'site', 'LVD-2: akü sınıra indi, saha servis dışı kaldı.')
@@ -199,7 +209,7 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     const effNow = rectifierEfficiency(rectDcKW / installedKW)
     const rectLossKW = acOn ? inputKW(rectDcKW, effNow) - rectDcKW : 0
     const solarW = site.solarGainW * sun(hour)
-    const heatW = (siteUp ? site.dcLoadKW * site.cabinHeatShare * 1000 : 0) + rectLossKW * 1000 + solarW
+    const heatW = (siteUp ? site.dcLoadKW * (shed ? 1 - site.sheddableShare : 1) * site.cabinHeatShare * 1000 : 0) + rectLossKW * 1000 + solarW
     const canKlima = c.type !== 'esanjor' && c.klimaKW > 0 && acOn
     const freeFitsC = outsideC + heatW / (exchanger + ENVELOPE_W_PER_K)
     const wantKlima = canKlima && cabinC > c.setpointC - 0.5 && (c.type === 'klima' || freeFitsC > c.setpointC)

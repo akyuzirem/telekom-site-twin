@@ -58,3 +58,22 @@ test('on a cool day the battery, not the heat, ends the outage', () => {
   expect(result.siteDownMin).not.toBeNull()
   expect(result.overheatMin).toBeNull()
 })
+
+test('equipment that is shed stops heating the cabin, so shedding at the outage holds the heat off longer', () => {
+  const site = templateById('kirsal').site
+  const hot = { outsideAt: () => 38, generatorFails: true, outage: { startMin: 30, durationMin: 600 } }
+  const late = simulate(site, hot)
+  const early = simulate(site, { ...hot, shedOn: 'outage' })
+  expect(early.shedMin).toBe(30)
+  expect(early.overheatMin ?? Infinity).toBeGreaterThan((late.overheatMin ?? 0) + 15)
+})
+
+test('shedding on heat waits for the cabin to pass the normal limit', () => {
+  const site = templateById('kirsal').site
+  const result = simulate(site, { outsideAt: () => 38, generatorFails: true, outage: { startMin: 30, durationMin: 600 }, shedOn: 'heat' })
+  const shedAt = result.samples.find((s) => s.shed)
+  expect(result.shedMin).not.toBeNull()
+  expect(result.shedMin ?? 0).toBeGreaterThan(30)
+  expect(shedAt?.cabinC ?? 0).toBeGreaterThan(EQUIPMENT_AIR_C.normalHigh)
+  expect(result.events.some((e) => e.kind === 'battery' && e.text.includes('ısı'))).toBe(true)
+})

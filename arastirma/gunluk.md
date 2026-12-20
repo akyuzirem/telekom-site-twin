@@ -93,7 +93,7 @@ Bu soruyu cevaplamak için ayrı bir model yazmak yerine telekom-site-twin'in za
 
 Kesinti süreleri için TEDAŞ'ın ortalamaları kullanıldı. Sürelerin dağılımı bilinmediği için üstel dağılım varsayıldı.
 
-**Beklenmedik sonuç:** Yalnız klimalı bir kabinde VRLA ile LFP *tamamen aynı* sonucu veriyor. Çünkü saha akü bitmeden ısıdan düşüyor: temmuzda dört şehirde de, yıl boyunca bakıldığında Erzurum'da bile kesintilerin çoğunda. Yani bu tür sahada akü yatırımı kesinti dayanımını hiç artırmıyor. Isıyı dışarı atacak, aküden beslenen küçük bir DC fan (150 W) tabloyu değiştiriyor. Ama sıcak şehirlerde temmuzda o da yetmiyor ve daha büyük akü, darboğazı soğutmaya kaydırıyor.
+**Beklenmedik sonuç:** Yalnız klimalı bir kabinde VRLA ile LFP *tamamen aynı* sonucu veriyor (adım 7'deki düzeltmeden sonra: temmuz medyanı aynı, olasılıklar arasında 1–2 puan fark). Çünkü saha akü bitmeden ısıdan düşüyor: temmuzda dört şehirde de, yıl boyunca bakıldığında Erzurum'da bile kesintilerin çoğunda. Yani bu tür sahada akü yatırımı kesinti dayanımını hiç artırmıyor. Isıyı dışarı atacak, aküden beslenen küçük bir DC fan (150 W) tabloyu değiştiriyor. Ama sıcak şehirlerde temmuzda o da yetmiyor ve daha büyük akü, darboğazı soğutmaya kaydırıyor.
 
 Çalışmanın ana cümlesi artık şu olabilir: **"Sıcak bölgelerde kesinti dayanımını akü değil, kesintide çalışabilen soğutma belirliyor."**
 
@@ -101,6 +101,33 @@ Kesinti süreleri için TEDAŞ'ın ortalamaları kullanıldı. Sürelerin dağı
 - Hangi yük ayırma (LVD) stratejisi kabini serin tutar? Isı yükünü erken düşürmek dayanımı uzatır mı?
 - Akünün sıcaklıkla yıpranması (bess-twin) hesaba girince tablo nasıl değişiyor?
 - Karar haritasının görselleştirilmesi.
+
+## 7. Yük ayırma ve modelde bulunan bir hata
+
+Bir önceki adım şunu gösterdi: klimalı kabinde sahayı akü değil ısı düşürüyor. Bu da doğal bir soru doğurdu: Isıyı azaltmanın aküye dokunmayan bir yolu var mı? Sahada ayrılabilen kritik olmayan yük (kapasite katmanları gibi) hem aküden güç çekiyor hem de kabini ısıtıyor.
+
+**Modelde bulunan hata.** Bu soruyu sorarken simülasyonda bir eksiklik fark ettik: LVD-1 yükü ayırdığında akü daha az güç veriyordu, ama ayrılan cihazlar kabini ısıtmaya *devam ediyordu*. Bu fiziksel olarak yanlış. Düzeltme için önce bir test yazıldı ("ayrılan cihaz kabini ısıtmaz, erken ayırma ısınmayı geciktirir"), kırmızı görüldü, sonra kod düzeltildi.
+
+Düzeltme bir önceki adımın sayılarını da değiştirdi. Örneğin klima + DC eşanjörlü bir kabinde temmuzda ısının önce geldiği kesintilerin payı Antalya'da %40'tan %29'a düştü. Çünkü akü azalınca LVD-1 yükü ayırıyor ve kabin artık daha az ısınıyor. Ana sonuç değişmedi, sayılar güncellendi. Hatayı belgelemek, sonucu sessizce değiştirmekten daha değerli; o yüzden burada açıkça yazıldı.
+
+**Yeni seçenek.** Simülasyona yükün ne zaman ayrılacağı eklendi (`shedOn`):
+- bugünkü gibi yalnızca LVD-1'de;
+- kabin ETSI'nin normal sınırı olan 40 °C'yi geçince;
+- kesinti başlar başlamaz.
+
+**Deney ([yuk_ayirma.ts](yuk_ayirma.ts)).** 4 şehir × 2 soğutma × 3 politika, VRLA akü, 2024'ün bütün kesintileri.
+
+**Sonuç:**
+- Kritik olmayan yükü kesintinin başında ayırmak, sahanın ayakta kalma süresini 1–2 saat uzatıyor.
+- Aküden beslenen bir DC fanla birlikte, temmuzda Antalya'da bildirimli bir kesintinin servis kaybettirme olasılığı %50'den %24'e iniyor.
+- Aküyü VRLA'dan LFP'ye çevirmek ise yalnız klimalı kabinde bu olasılığı hiç değiştirmiyor.
+
+**Bedeli:** Kesinti boyunca saha yalnızca temel hizmet veriyor. Sıcaklığa göre ayırmak bir orta yol: önce 2–3 saat tam hizmet veriliyor, ama kazanç daha küçük kalıyor.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Sıcak bölgelerde kesinti dayanımı için önce kesintide çalışan soğutmaya (DC fan) ve kesinti başında yük ayırmaya yatırım yap; akü yükseltmesini sonraya bırak.
+- **Gerekçe:** Klimalı kabinde sahayı ısı düşürüyor. Fan ve yük ayırma riski yaklaşık yarıya indiriyor. Akü yükseltmesi ısı darboğazını çözmüyor.
+- **Risk ve önlemi:** Erken yük ayırma kesintide kapasiteyi düşürür. Bu yüzden önce sıcaklığa göre ayırma denenmeli, kritik bölgelerde ise erken ayırmaya geçilmeli.
 
 ## Kaynaklar
 
