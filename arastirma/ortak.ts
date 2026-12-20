@@ -21,6 +21,17 @@ export const RUN_H = 12
 export const MEAN_UNANNOUNCED_MIN = 1099 / 17.8
 export const MEAN_ANNOUNCED_MIN = 721 / 3.37
 
+/** Outages per customer in each station's distribution region, 2024: total minutes and count a year, announced and
+ * unannounced (ELDER Elektrik Dağıtım Sektör Raporu 2024, pp. 13–14, OKSÜRE and OKSIK tables). Short outages of three
+ * minutes or less are left out: the battery bridges them. The mean duration is minutes over count; counts are given
+ * to one decimal, so a region with few outages (Ankara, 1.4 announced) carries a rounding error of several percent. */
+export const REGION_OUTAGES: Record<string, { announced: { min: number; perY: number }; unannounced: { min: number; perY: number } }> = {
+  Antalya: { announced: { min: 979.8, perY: 4.5 }, unannounced: { min: 1223.0, perY: 15.1 } },
+  Diyarbakır: { announced: { min: 2232.3, perY: 12.8 }, unannounced: { min: 3605.3, perY: 54.4 } },
+  Ankara: { announced: { min: 421.0, perY: 1.4 }, unannounced: { min: 938.7, perY: 15.5 } },
+  Erzurum: { announced: { min: 1136.8, perY: 5.4 }, unannounced: { min: 1450.3, perY: 15.7 } },
+}
+
 export type Layout = { id: string; name: string; cooling: Site['cooling'] }
 export const LAYOUTS: Layout[] = [
   { id: 'klima', name: 'Yalnız klima', cooling: { type: 'klima', klimaKW: 2.5, cop: 3, exchangerWPerK: 0, fanKW: 0, setpointC: 25 } },
