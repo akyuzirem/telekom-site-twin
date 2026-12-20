@@ -1,0 +1,644 @@
+{
+  "fit": {
+    "solidKJPerKgK": 0.638,
+    "solidKWPerKPerRack": 0.501,
+    "pipeM3": 0.103,
+    "chillerRampS": 121.634
+  },
+  "battery": {
+    "upsMinutes": 5,
+    "fanKWPerItKW": 0.094,
+    "pumpKWPerItKW": 0.01,
+    "moversShareOfItBattery": 0.104,
+    "chillerShareOfItBattery": 0.304
+  },
+  "tanks": [
+    {
+      "kwPerRack": 4,
+      "standardM3AtLeast": 3.3,
+      "quickM3AtLeast": 1.1
+    },
+    {
+      "kwPerRack": 8,
+      "standardM3AtLeast": 9.1,
+      "quickM3AtLeast": 3.6
+    },
+    {
+      "kwPerRack": 12,
+      "standardM3AtLeast": 15.3,
+      "quickM3AtLeast": 6.4
+    },
+    {
+      "kwPerRack": 20,
+      "standardM3AtLeast": 28,
+      "quickM3AtLeast": 12
+    },
+    {
+      "kwPerRack": 30,
+      "standardM3AtLeast": 44,
+      "quickM3AtLeast": 19.2
+    }
+  ],
+  "results": [
+    {
+      "genStartS": 60,
+      "kwPerRack": 4,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 110,
+      "minutesOver32": 14.8,
+      "peakC": 41,
+      "firstMinuteC": 31.8
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 4,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 94,
+      "minutesOver32": 15.1,
+      "peakC": 41,
+      "firstMinuteC": 30.3
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 4,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 110,
+      "minutesOver32": 5.5,
+      "peakC": 36.6,
+      "firstMinuteC": 31.8
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 4,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 612,
+      "minutesOver32": 7.6,
+      "peakC": 33.7,
+      "firstMinuteC": 31.8
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 4,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 94,
+      "minutesOver32": 5.8,
+      "peakC": 36.6,
+      "firstMinuteC": 30.3
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 4,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": null,
+      "minutesOver32": 0,
+      "peakC": 29.4,
+      "firstMinuteC": 27.5
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 8,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 27,
+      "minutesOver32": 21.1,
+      "peakC": 54.7,
+      "firstMinuteC": 36.1
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 8,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 40,
+      "minutesOver32": 20.9,
+      "peakC": 54.7,
+      "firstMinuteC": 34.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 8,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 27,
+      "minutesOver32": 7.6,
+      "peakC": 45.9,
+      "firstMinuteC": 36.1
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 8,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 27,
+      "minutesOver32": 19.9,
+      "peakC": 43.7,
+      "firstMinuteC": 36.1
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 8,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 40,
+      "minutesOver32": 7.4,
+      "peakC": 45.9,
+      "firstMinuteC": 34.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 8,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 252,
+      "minutesOver32": 4.8,
+      "peakC": 34.8,
+      "firstMinuteC": 27.5
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 12,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 17,
+      "minutesOver32": 23.6,
+      "peakC": 68.4,
+      "firstMinuteC": 40.3
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 12,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 26,
+      "minutesOver32": 23.5,
+      "peakC": 68.4,
+      "firstMinuteC": 38.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 12,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 17,
+      "minutesOver32": 8.2,
+      "peakC": 55.2,
+      "firstMinuteC": 40.3
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 12,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 17,
+      "minutesOver32": 23.8,
+      "peakC": 53.7,
+      "firstMinuteC": 40.3
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 12,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 26,
+      "minutesOver32": 8,
+      "peakC": 55.2,
+      "firstMinuteC": 38.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 12,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 158,
+      "minutesOver32": 7.8,
+      "peakC": 40.6,
+      "firstMinuteC": 27.5
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 20,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 10,
+      "minutesOver32": 25.7,
+      "peakC": 95.8,
+      "firstMinuteC": 48.9
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 20,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 15,
+      "minutesOver32": 25.6,
+      "peakC": 95.8,
+      "firstMinuteC": 46.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 20,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 10,
+      "minutesOver32": 8.7,
+      "peakC": 73.7,
+      "firstMinuteC": 48.9
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 20,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 10,
+      "minutesOver32": 27.4,
+      "peakC": 73.7,
+      "firstMinuteC": 48.9
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 20,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 15,
+      "minutesOver32": 8.6,
+      "peakC": 73.8,
+      "firstMinuteC": 46.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 20,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 90,
+      "minutesOver32": 9.8,
+      "peakC": 52.3,
+      "firstMinuteC": 29
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 30,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 7,
+      "minutesOver32": 26.7,
+      "peakC": 130,
+      "firstMinuteC": 59.6
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 30,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 10,
+      "minutesOver32": 26.7,
+      "peakC": 130,
+      "firstMinuteC": 56.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 30,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 7,
+      "minutesOver32": 9,
+      "peakC": 96.9,
+      "firstMinuteC": 59.6
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 30,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 7,
+      "minutesOver32": 28.5,
+      "peakC": 98.6,
+      "firstMinuteC": 59.6
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 30,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 10,
+      "minutesOver32": 8.9,
+      "peakC": 97,
+      "firstMinuteC": 56.4
+    },
+    {
+      "genStartS": 60,
+      "kwPerRack": 30,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 59,
+      "minutesOver32": 10.8,
+      "peakC": 67,
+      "firstMinuteC": 32.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 4,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 96,
+      "minutesOver32": 15.1,
+      "peakC": 41,
+      "firstMinuteC": 30.2
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 4,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 94,
+      "minutesOver32": 15.1,
+      "peakC": 41,
+      "firstMinuteC": 30.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 4,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 96,
+      "minutesOver32": 5.8,
+      "peakC": 36.6,
+      "firstMinuteC": 30.2
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 4,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 605,
+      "minutesOver32": 7.7,
+      "peakC": 33.8,
+      "firstMinuteC": 28.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 4,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 94,
+      "minutesOver32": 5.8,
+      "peakC": 36.6,
+      "firstMinuteC": 30.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 4,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": null,
+      "minutesOver32": 0,
+      "peakC": 29.4,
+      "firstMinuteC": 27.5
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 8,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 41,
+      "minutesOver32": 20.8,
+      "peakC": 54.7,
+      "firstMinuteC": 34.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 8,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 40,
+      "minutesOver32": 20.9,
+      "peakC": 54.7,
+      "firstMinuteC": 34.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 8,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 41,
+      "minutesOver32": 7.4,
+      "peakC": 45.9,
+      "firstMinuteC": 34.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 8,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 254,
+      "minutesOver32": 19.4,
+      "peakC": 43.7,
+      "firstMinuteC": 29.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 8,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 40,
+      "minutesOver32": 7.4,
+      "peakC": 45.9,
+      "firstMinuteC": 34.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 8,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 252,
+      "minutesOver32": 4.8,
+      "peakC": 34.8,
+      "firstMinuteC": 27.5
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 12,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 26,
+      "minutesOver32": 23.5,
+      "peakC": 68.4,
+      "firstMinuteC": 38.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 12,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 26,
+      "minutesOver32": 23.5,
+      "peakC": 68.4,
+      "firstMinuteC": 38.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 12,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 26,
+      "minutesOver32": 8,
+      "peakC": 55.2,
+      "firstMinuteC": 38.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 12,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 159,
+      "minutesOver32": 23,
+      "peakC": 53.8,
+      "firstMinuteC": 30.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 12,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 26,
+      "minutesOver32": 8,
+      "peakC": 55.2,
+      "firstMinuteC": 38.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 12,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 158,
+      "minutesOver32": 7.8,
+      "peakC": 40.6,
+      "firstMinuteC": 27.5
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 20,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 10,
+      "minutesOver32": 25.6,
+      "peakC": 95.8,
+      "firstMinuteC": 46.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 20,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 15,
+      "minutesOver32": 25.6,
+      "peakC": 95.8,
+      "firstMinuteC": 46.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 20,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 10,
+      "minutesOver32": 8.6,
+      "peakC": 73.8,
+      "firstMinuteC": 46.3
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 20,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 10,
+      "minutesOver32": 26.1,
+      "peakC": 73.8,
+      "firstMinuteC": 32.2
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 20,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 15,
+      "minutesOver32": 8.6,
+      "peakC": 73.8,
+      "firstMinuteC": 46.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 20,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 90,
+      "minutesOver32": 9.8,
+      "peakC": 52.3,
+      "firstMinuteC": 29
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 30,
+      "measure": "temel",
+      "name": "Temel: fan ve pompalar jeneratörde, standart soğutucu",
+      "secondsTo32": 7,
+      "minutesOver32": 26.7,
+      "peakC": 130,
+      "firstMinuteC": 56.2
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 30,
+      "measure": "ups",
+      "name": "Fan ve pompalar UPS'te",
+      "secondsTo32": 10,
+      "minutesOver32": 26.7,
+      "peakC": 130,
+      "firstMinuteC": 56.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 30,
+      "measure": "hizli",
+      "name": "Hızlı soğutucu (5 dk)",
+      "secondsTo32": 7,
+      "minutesOver32": 9,
+      "peakC": 97,
+      "firstMinuteC": 56.2
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 30,
+      "measure": "depo",
+      "name": "2,3 m³ soğuk su deposu",
+      "secondsTo32": 7,
+      "minutesOver32": 27.7,
+      "peakC": 98.8,
+      "firstMinuteC": 34.6
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 30,
+      "measure": "ups_hizli",
+      "name": "UPS + hızlı soğutucu",
+      "secondsTo32": 10,
+      "minutesOver32": 8.9,
+      "peakC": 97,
+      "firstMinuteC": 56.4
+    },
+    {
+      "genStartS": 10,
+      "kwPerRack": 30,
+      "measure": "hepsi",
+      "name": "UPS + hızlı soğutucu + 2,3 m³ depo",
+      "secondsTo32": 59,
+      "minutesOver32": 10.8,
+      "peakC": 67,
+      "firstMinuteC": 32.3
+    }
+  ]
+}
