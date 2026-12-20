@@ -1,0 +1,944 @@
+{
+  "base": {
+    "heatCapacityJK": 600000,
+    "envelopeWPerK": 20,
+    "cabinHeatShare": 0.45,
+    "dcLoadKW": 3,
+    "soh": 0.9,
+    "solarGainW": 300,
+    "exchangerWPerK": 80,
+    "sheddableShare": 0.3,
+    "setpointC": 25,
+    "weibullShape": 1
+  },
+  "ranges": {
+    "heatCapacityJK": {
+      "low": 300000,
+      "high": 1200000,
+      "label": "Kabin ısı sığası (J/K)",
+      "log": true
+    },
+    "envelopeWPerK": {
+      "low": 10,
+      "high": 40,
+      "label": "Duvar iletkenliği (W/K)",
+      "log": true
+    },
+    "cabinHeatShare": {
+      "low": 0.3,
+      "high": 0.6,
+      "label": "Yükün kabinde kalan ısı payı"
+    },
+    "dcLoadKW": {
+      "low": 2,
+      "high": 4,
+      "label": "DC yük (kW)"
+    },
+    "soh": {
+      "low": 0.7,
+      "high": 1,
+      "label": "Akü sağlığı"
+    },
+    "solarGainW": {
+      "low": 0,
+      "high": 600,
+      "label": "Güneş kazancı (W)"
+    },
+    "exchangerWPerK": {
+      "low": 40,
+      "high": 120,
+      "label": "DC eşanjör (W/K)"
+    },
+    "sheddableShare": {
+      "low": 0.15,
+      "high": 0.45,
+      "label": "Ayrılabilir yük payı"
+    },
+    "setpointC": {
+      "low": 22,
+      "high": 28,
+      "label": "Klima ayar noktası (°C)"
+    },
+    "weibullShape": {
+      "low": 0.7,
+      "high": 1.5,
+      "label": "Kesinti süresi dağılımının biçimi (Weibull k)"
+    }
+  },
+  "telecom": {
+    "Antalya": {
+      "base": {
+        "p": {
+          "bugun": 0.435,
+          "lfp": 0.439,
+          "yuk": 0.287,
+          "fan": 0.316,
+          "fan_yuk": 0.216
+        },
+        "lfpNoGain": true,
+        "comboCuts": true,
+        "comboBest": true,
+        "ratio": 0.5
+      },
+      "oneAtATime": [
+        {
+          "param": "heatCapacityJK",
+          "label": "Kabin ısı sığası (J/K)",
+          "side": "low",
+          "value": 300000,
+          "p": {
+            "bugun": 0.662,
+            "lfp": 0.662,
+            "yuk": 0.515,
+            "fan": 0.344,
+            "fan_yuk": 0.226
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.34
+        },
+        {
+          "param": "heatCapacityJK",
+          "label": "Kabin ısı sığası (J/K)",
+          "side": "high",
+          "value": 1200000,
+          "p": {
+            "bugun": 0.289,
+            "lfp": 0.231,
+            "yuk": 0.189,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": false,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.73
+        },
+        {
+          "param": "envelopeWPerK",
+          "label": "Duvar iletkenliği (W/K)",
+          "side": "low",
+          "value": 10,
+          "p": {
+            "bugun": 0.487,
+            "lfp": 0.487,
+            "yuk": 0.349,
+            "fan": 0.319,
+            "fan_yuk": 0.216
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.44
+        },
+        {
+          "param": "envelopeWPerK",
+          "label": "Duvar iletkenliği (W/K)",
+          "side": "high",
+          "value": 40,
+          "p": {
+            "bugun": 0.355,
+            "lfp": 0.328,
+            "yuk": 0.228,
+            "fan": 0.314,
+            "fan_yuk": 0.214
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": true,
+          "ratio": 0.6
+        },
+        {
+          "param": "cabinHeatShare",
+          "label": "Yükün kabinde kalan ısı payı",
+          "side": "low",
+          "value": 0.3,
+          "p": {
+            "bugun": 0.311,
+            "lfp": 0.277,
+            "yuk": 0.206,
+            "fan": 0.309,
+            "fan_yuk": 0.212
+          },
+          "lfpNoGain": false,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.68
+        },
+        {
+          "param": "cabinHeatShare",
+          "label": "Yükün kabinde kalan ısı payı",
+          "side": "high",
+          "value": 0.6,
+          "p": {
+            "bugun": 0.557,
+            "lfp": 0.557,
+            "yuk": 0.409,
+            "fan": 0.342,
+            "fan_yuk": 0.225
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.4
+        },
+        {
+          "param": "dcLoadKW",
+          "label": "DC yük (kW)",
+          "side": "low",
+          "value": 2,
+          "p": {
+            "bugun": 0.259,
+            "lfp": 0.253,
+            "yuk": 0.142,
+            "fan": 0.183,
+            "fan_yuk": 0.106
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.41
+        },
+        {
+          "param": "dcLoadKW",
+          "label": "DC yük (kW)",
+          "side": "high",
+          "value": 4,
+          "p": {
+            "bugun": 0.557,
+            "lfp": 0.557,
+            "yuk": 0.409,
+            "fan": 0.424,
+            "fan_yuk": 0.312
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.56
+        },
+        {
+          "param": "soh",
+          "label": "Akü sağlığı",
+          "side": "low",
+          "value": 0.7,
+          "p": {
+            "bugun": 0.44,
+            "lfp": 0.434,
+            "yuk": 0.316,
+            "fan": 0.403,
+            "fan_yuk": 0.3
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": true,
+          "ratio": 0.68
+        },
+        {
+          "param": "soh",
+          "label": "Akü sağlığı",
+          "side": "high",
+          "value": 1,
+          "p": {
+            "bugun": 0.438,
+            "lfp": 0.439,
+            "yuk": 0.281,
+            "fan": 0.282,
+            "fan_yuk": 0.183
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.42
+        },
+        {
+          "param": "solarGainW",
+          "label": "Güneş kazancı (W)",
+          "side": "low",
+          "value": 0,
+          "p": {
+            "bugun": 0.403,
+            "lfp": 0.41,
+            "yuk": 0.247,
+            "fan": 0.312,
+            "fan_yuk": 0.212
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.53
+        },
+        {
+          "param": "solarGainW",
+          "label": "Güneş kazancı (W)",
+          "side": "high",
+          "value": 600,
+          "p": {
+            "bugun": 0.459,
+            "lfp": 0.463,
+            "yuk": 0.322,
+            "fan": 0.326,
+            "fan_yuk": 0.221
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.48
+        },
+        {
+          "param": "exchangerWPerK",
+          "label": "DC eşanjör (W/K)",
+          "side": "low",
+          "value": 40,
+          "p": {
+            "bugun": 0.435,
+            "lfp": 0.439,
+            "yuk": 0.287,
+            "fan": 0.335,
+            "fan_yuk": 0.226
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.52
+        },
+        {
+          "param": "exchangerWPerK",
+          "label": "DC eşanjör (W/K)",
+          "side": "high",
+          "value": 120,
+          "p": {
+            "bugun": 0.435,
+            "lfp": 0.439,
+            "yuk": 0.287,
+            "fan": 0.312,
+            "fan_yuk": 0.213
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.49
+        },
+        {
+          "param": "sheddableShare",
+          "label": "Ayrılabilir yük payı",
+          "side": "low",
+          "value": 0.15,
+          "p": {
+            "bugun": 0.438,
+            "lfp": 0.439,
+            "yuk": 0.368,
+            "fan": 0.328,
+            "fan_yuk": 0.279
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": true,
+          "ratio": 0.64
+        },
+        {
+          "param": "sheddableShare",
+          "label": "Ayrılabilir yük payı",
+          "side": "high",
+          "value": 0.45,
+          "p": {
+            "bugun": 0.43,
+            "lfp": 0.439,
+            "yuk": 0.195,
+            "fan": 0.299,
+            "fan_yuk": 0.146
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.34
+        },
+        {
+          "param": "setpointC",
+          "label": "Klima ayar noktası (°C)",
+          "side": "low",
+          "value": 22,
+          "p": {
+            "bugun": 0.392,
+            "lfp": 0.396,
+            "yuk": 0.258,
+            "fan": 0.314,
+            "fan_yuk": 0.214
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.55
+        },
+        {
+          "param": "setpointC",
+          "label": "Klima ayar noktası (°C)",
+          "side": "high",
+          "value": 28,
+          "p": {
+            "bugun": 0.487,
+            "lfp": 0.488,
+            "yuk": 0.324,
+            "fan": 0.32,
+            "fan_yuk": 0.217
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.45
+        },
+        {
+          "param": "weibullShape",
+          "label": "Kesinti süresi dağılımının biçimi (Weibull k)",
+          "side": "low",
+          "value": 0.7,
+          "p": {
+            "bugun": 0.355,
+            "lfp": 0.358,
+            "yuk": 0.252,
+            "fan": 0.272,
+            "fan_yuk": 0.204
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.57
+        },
+        {
+          "param": "weibullShape",
+          "label": "Kesinti süresi dağılımının biçimi (Weibull k)",
+          "side": "high",
+          "value": 1.5,
+          "p": {
+            "bugun": 0.517,
+            "lfp": 0.524,
+            "yuk": 0.302,
+            "fan": 0.346,
+            "fan_yuk": 0.196
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.38
+        }
+      ],
+      "monteCarlo": {
+        "samples": 200,
+        "lfpNoGain": 0.71,
+        "comboCuts": 0.64,
+        "comboBest": 0.645,
+        "ratioP05": 0.27,
+        "ratioMedian": 0.53,
+        "ratioP95": 0.84,
+        "ratioMax": 0.93
+      }
+    },
+    "Erzurum": {
+      "base": {
+        "p": {
+          "bugun": 0.352,
+          "lfp": 0.336,
+          "yuk": 0.222,
+          "fan": 0.308,
+          "fan_yuk": 0.211
+        },
+        "lfpNoGain": true,
+        "comboCuts": true,
+        "comboBest": true,
+        "ratio": 0.6
+      },
+      "oneAtATime": [
+        {
+          "param": "heatCapacityJK",
+          "label": "Kabin ısı sığası (J/K)",
+          "side": "low",
+          "value": 300000,
+          "p": {
+            "bugun": 0.563,
+            "lfp": 0.562,
+            "yuk": 0.356,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.37
+        },
+        {
+          "param": "heatCapacityJK",
+          "label": "Kabin ısı sığası (J/K)",
+          "side": "high",
+          "value": 1200000,
+          "p": {
+            "bugun": 0.288,
+            "lfp": 0.223,
+            "yuk": 0.189,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": false,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.73
+        },
+        {
+          "param": "envelopeWPerK",
+          "label": "Duvar iletkenliği (W/K)",
+          "side": "low",
+          "value": 10,
+          "p": {
+            "bugun": 0.443,
+            "lfp": 0.444,
+            "yuk": 0.289,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.48
+        },
+        {
+          "param": "envelopeWPerK",
+          "label": "Duvar iletkenliği (W/K)",
+          "side": "high",
+          "value": 40,
+          "p": {
+            "bugun": 0.303,
+            "lfp": 0.25,
+            "yuk": 0.194,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": false,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.7
+        },
+        {
+          "param": "cabinHeatShare",
+          "label": "Yükün kabinde kalan ısı payı",
+          "side": "low",
+          "value": 0.3,
+          "p": {
+            "bugun": 0.294,
+            "lfp": 0.239,
+            "yuk": 0.192,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": false,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.72
+        },
+        {
+          "param": "cabinHeatShare",
+          "label": "Yükün kabinde kalan ısı payı",
+          "side": "high",
+          "value": 0.6,
+          "p": {
+            "bugun": 0.485,
+            "lfp": 0.485,
+            "yuk": 0.304,
+            "fan": 0.309,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.43
+        },
+        {
+          "param": "dcLoadKW",
+          "label": "DC yük (kW)",
+          "side": "low",
+          "value": 2,
+          "p": {
+            "bugun": 0.189,
+            "lfp": 0.159,
+            "yuk": 0.098,
+            "fan": 0.178,
+            "fan_yuk": 0.104
+          },
+          "lfpNoGain": false,
+          "comboCuts": true,
+          "comboBest": false,
+          "ratio": 0.55
+        },
+        {
+          "param": "dcLoadKW",
+          "label": "DC yük (kW)",
+          "side": "high",
+          "value": 4,
+          "p": {
+            "bugun": 0.484,
+            "lfp": 0.484,
+            "yuk": 0.337,
+            "fan": 0.41,
+            "fan_yuk": 0.305
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": true,
+          "ratio": 0.63
+        },
+        {
+          "param": "soh",
+          "label": "Akü sağlığı",
+          "side": "low",
+          "value": 0.7,
+          "p": {
+            "bugun": 0.399,
+            "lfp": 0.36,
+            "yuk": 0.286,
+            "fan": 0.4,
+            "fan_yuk": 0.298
+          },
+          "lfpNoGain": false,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.75
+        },
+        {
+          "param": "soh",
+          "label": "Akü sağlığı",
+          "side": "high",
+          "value": 1,
+          "p": {
+            "bugun": 0.342,
+            "lfp": 0.331,
+            "yuk": 0.202,
+            "fan": 0.27,
+            "fan_yuk": 0.177
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.52
+        },
+        {
+          "param": "solarGainW",
+          "label": "Güneş kazancı (W)",
+          "side": "low",
+          "value": 0,
+          "p": {
+            "bugun": 0.326,
+            "lfp": 0.301,
+            "yuk": 0.2,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.65
+        },
+        {
+          "param": "solarGainW",
+          "label": "Güneş kazancı (W)",
+          "side": "high",
+          "value": 600,
+          "p": {
+            "bugun": 0.381,
+            "lfp": 0.368,
+            "yuk": 0.253,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.55
+        },
+        {
+          "param": "exchangerWPerK",
+          "label": "DC eşanjör (W/K)",
+          "side": "low",
+          "value": 40,
+          "p": {
+            "bugun": 0.352,
+            "lfp": 0.336,
+            "yuk": 0.222,
+            "fan": 0.31,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.6
+        },
+        {
+          "param": "exchangerWPerK",
+          "label": "DC eşanjör (W/K)",
+          "side": "high",
+          "value": 120,
+          "p": {
+            "bugun": 0.352,
+            "lfp": 0.336,
+            "yuk": 0.222,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.6
+        },
+        {
+          "param": "sheddableShare",
+          "label": "Ayrılabilir yük payı",
+          "side": "low",
+          "value": 0.15,
+          "p": {
+            "bugun": 0.361,
+            "lfp": 0.341,
+            "yuk": 0.297,
+            "fan": 0.32,
+            "fan_yuk": 0.273
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": true,
+          "ratio": 0.76
+        },
+        {
+          "param": "sheddableShare",
+          "label": "Ayrılabilir yük payı",
+          "side": "high",
+          "value": 0.45,
+          "p": {
+            "bugun": 0.338,
+            "lfp": 0.327,
+            "yuk": 0.142,
+            "fan": 0.29,
+            "fan_yuk": 0.143
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": false,
+          "ratio": 0.42
+        },
+        {
+          "param": "setpointC",
+          "label": "Klima ayar noktası (°C)",
+          "side": "low",
+          "value": 22,
+          "p": {
+            "bugun": 0.327,
+            "lfp": 0.304,
+            "yuk": 0.21,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": false,
+          "ratio": 0.64
+        },
+        {
+          "param": "setpointC",
+          "label": "Klima ayar noktası (°C)",
+          "side": "high",
+          "value": 28,
+          "p": {
+            "bugun": 0.387,
+            "lfp": 0.376,
+            "yuk": 0.239,
+            "fan": 0.308,
+            "fan_yuk": 0.211
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.55
+        },
+        {
+          "param": "weibullShape",
+          "label": "Kesinti süresi dağılımının biçimi (Weibull k)",
+          "side": "low",
+          "value": 0.7,
+          "p": {
+            "bugun": 0.297,
+            "lfp": 0.286,
+            "yuk": 0.208,
+            "fan": 0.266,
+            "fan_yuk": 0.2
+          },
+          "lfpNoGain": true,
+          "comboCuts": false,
+          "comboBest": true,
+          "ratio": 0.67
+        },
+        {
+          "param": "weibullShape",
+          "label": "Kesinti süresi dağılımının biçimi (Weibull k)",
+          "side": "high",
+          "value": 1.5,
+          "p": {
+            "bugun": 0.398,
+            "lfp": 0.374,
+            "yuk": 0.206,
+            "fan": 0.334,
+            "fan_yuk": 0.189
+          },
+          "lfpNoGain": true,
+          "comboCuts": true,
+          "comboBest": true,
+          "ratio": 0.48
+        }
+      ],
+      "monteCarlo": {
+        "samples": 200,
+        "lfpNoGain": 0.435,
+        "comboCuts": 0.445,
+        "comboBest": 0.46,
+        "ratioP05": 0.3,
+        "ratioMedian": 0.63,
+        "ratioP95": 0.88,
+        "ratioMax": 0.93
+      }
+    }
+  },
+  "hall": {
+    "kwPerRack": 8,
+    "base": {
+      "temel": 27,
+      "ups": 40,
+      "hizli": 27,
+      "depo": 27,
+      "hepsi": 252
+    },
+    "oneAtATime": [
+      {
+        "param": "solidKJPerKgK",
+        "factor": 0.7,
+        "temel": 27,
+        "ups": 40,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 251,
+        "holds": true
+      },
+      {
+        "param": "solidKJPerKgK",
+        "factor": 1.3,
+        "temel": 27,
+        "ups": 40,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 254,
+        "holds": true
+      },
+      {
+        "param": "solidKWPerKPerRack",
+        "factor": 0.7,
+        "temel": 25,
+        "ups": 39,
+        "hizli": 25,
+        "depo": 25,
+        "hepsi": 238,
+        "holds": true
+      },
+      {
+        "param": "solidKWPerKPerRack",
+        "factor": 1.3,
+        "temel": 28,
+        "ups": 42,
+        "hizli": 28,
+        "depo": 28,
+        "hepsi": 268,
+        "holds": true
+      },
+      {
+        "param": "pipeM3",
+        "factor": 0.7,
+        "temel": 27,
+        "ups": 36,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 250,
+        "holds": true
+      },
+      {
+        "param": "pipeM3",
+        "factor": 1.3,
+        "temel": 27,
+        "ups": 44,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 255,
+        "holds": true
+      },
+      {
+        "param": "chillerRampS",
+        "factor": 0.7,
+        "temel": 27,
+        "ups": 40,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 252,
+        "holds": true
+      },
+      {
+        "param": "chillerRampS",
+        "factor": 1.3,
+        "temel": 27,
+        "ups": 40,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 252,
+        "holds": true
+      },
+      {
+        "param": "airM3",
+        "factor": 0.7,
+        "temel": 19,
+        "ups": 32,
+        "hizli": 19,
+        "depo": 19,
+        "hepsi": 238,
+        "holds": true
+      },
+      {
+        "param": "airM3",
+        "factor": 1.3,
+        "temel": 35,
+        "ups": 48,
+        "hizli": 35,
+        "depo": 35,
+        "hepsi": 266,
+        "holds": true
+      },
+      {
+        "param": "rackKg",
+        "factor": 0.7,
+        "temel": 27,
+        "ups": 40,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 251,
+        "holds": true
+      },
+      {
+        "param": "rackKg",
+        "factor": 1.3,
+        "temel": 27,
+        "ups": 40,
+        "hizli": 27,
+        "depo": 27,
+        "hepsi": 254,
+        "holds": true
+      }
+    ],
+    "monteCarlo": {
+      "samples": 200,
+      "holds": 1,
+      "hepsiMinS": 223,
+      "hepsiMaxS": 279,
+      "singleMaxS": 50
+    },
+    "limitC": 32
+  }
+}

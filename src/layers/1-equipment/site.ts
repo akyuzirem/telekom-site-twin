@@ -20,6 +20,9 @@ export type Site = {
   pvKWp: number
   /** Connected to the grid; an off-grid site lives on battery, generator and sun. */
   gridConnected: boolean
+  /** Thermal figures of the cabin when they differ from the twin's representative cabin (for studies of how much
+   * the results depend on them): heat capacity, J/K, and envelope conductance, W/K. */
+  cabin?: { heatCapacityJK?: number; envelopeWPerK?: number }
 }
 
 export type TemplateId = 'sehir' | 'kirsal' | 'sebekesiz'

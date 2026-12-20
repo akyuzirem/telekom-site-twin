@@ -285,3 +285,91 @@ Model, bu konudaki en net yayımlanmış çalışmaya, [Schneider Electric White
 - Sıcaklık tepeleri yüksek yoğunlukta (50 °C üstü) fiziksel anlamını yitiriyor: sunucular çok önce yavaşlar veya kapanır. Bu yüzden ana ölçü 32 °C'ye kadar geçen süre.
 - Fan, pompa ve soğutucu güçleri temsilî tasarım değerleriyle hesaplandı.
 
+
+## Duyarlılık: sonuçlar varsayımlara ne kadar bağlı?
+
+Modellerdeki birçok değer ölçülmedi, temsilî olarak seçildi (kabinin ısı sığası, duvarın ısı iletkenliği, yükün ne kadarının kabinde ısıya döndüğü…). Bu bölüm şunu soruyor: bu değerler makul aralıkta değişirse ana sonuçlar hâlâ geçerli mi? [`duyarlilik.ts`](duyarlilik.ts), çıktı [`sonuc/duyarlilik.json`](sonuc/duyarlilik.json).
+
+### Yöntem
+
+**Telekom kabini.** Karar haritasındaki önlemlerden beşi: bugünkü kabin (klima, VRLA), yalnız LFP, yalnız erken yük ayırma, yalnız DC fan (hibrit) ve DC fan + erken yük ayırma. Ölçü, duyurulu bir kesintinin servis kaybıyla bitme olasılığı (ana çalışmadaki gibi 2024 saatlik sıcaklıklarıyla yıl boyunca her 3 saatte başlayan kesintiler). İki iklim: sıcak Antalya, soğuk Erzurum.
+
+Değiştirilen varsayımlar ve aralıkları:
+
+| Varsayım | Temel | Düşük | Yüksek |
+|---|---|---|---|
+| Kabin ısı sığası (kJ/K) | 600 | 300 | 1200 |
+| Duvar iletkenliği (W/K) | 20 | 10 | 40 |
+| Yükün kabinde ısıya dönen payı | 0,45 | 0,30 | 0,60 |
+| DC yük (kW) | 3 | 2 | 4 |
+| Akü sağlığı | 0,9 | 0,7 | 1,0 |
+| Güneş kazancı (W) | 300 | 0 | 600 |
+| DC eşanjör (W/K) | 80 | 40 | 120 |
+| Ayrılabilir yük payı | 0,30 | 0,15 | 0,45 |
+| Klima ayar noktası (°C) | 25 | 22 | 28 |
+| Kesinti süresi dağılımı (Weibull biçim k) | 1 (üstel) | 0,7 | 1,5 |
+
+Son satır ayrıca önemli: ana çalışma kesinti sürelerinin üstel dağıldığını varsaydı. Weibull dağılımında aynı ortalama korunarak biçim değiştirildi: k < 1 daha çok çok kısa ve çok uzun kesinti, k > 1 ortalamaya yakın süreler demek. Bir kesintinin t dakikayı aşma olasılığı exp(−(t/λ)^k), λ = ortalama / Γ(1 + 1/k).
+
+İki adım:
+1. **Tek tek değiştirme:** Her varsayım diğerleri temelde kalırken önce düşüğe, sonra yükseğe çekildi.
+2. **Hepsi birlikte (Monte Carlo):** 200 kez her varsayım kendi aralığından rastgele seçildi (ısı sığası ve iletkenlik logaritmik ölçekte). Süreyi kısaltmak için burada kesintiler her 6 saatte başlatıldı. Rastgele sayı üreteci sabit tohumla başlıyor; sonuç her çalıştırmada aynı.
+
+Sınanan üç sonuç:
+- **S1:** Klima kabininde LFP tek başına kazanç getirmiyor (fark 3 puandan az).
+- **S2:** DC fan + erken yük ayırma olasılığı en az %40 azaltıyor.
+- **S3:** İkisi birlikte, ikisinin tek başına olandan iyi.
+
+**Veri merkezi salonu.** Kabin başına 8 kW. Kalibrasyonla bulunan dört değer (sunucu ısı sığası, sunucu–hava ısı geçişi, boru suyu hacmi, soğutucu yükselme süresi) ve iki verilen değer (salon hava hacmi, kabin kütlesi) ±%30 değiştirildi; önce tek tek, sonra 200 kez hep birlikte. Sınanan sonuç: tek önlem salonu 1 dakika bile 32 °C altında tutamıyor, üçü birlikte en az 2 dakika tutuyor.
+
+### Sonuçlar: telekom kabini
+
+**Temel değerlerle** (duyurulu kesinti başına servis kaybı olasılığı):
+
+| | Bugün | LFP | Erken yük ayırma | DC fan | DC fan + yük ayırma | Oran (son / bugün) |
+|---|---|---|---|---|---|---|
+| Antalya | 0,435 | 0,439 | 0,287 | 0,316 | 0,216 | 0,50 |
+| Erzurum | 0,352 | 0,336 | 0,222 | 0,308 | 0,211 | 0,60 |
+
+**En etkili varsayımlar (Antalya, bugünkü kabin):** kabin ısı sığası (0,29–0,66), DC yük (0,26–0,56) ve yükün kabinde ısıya dönen payı (0,31–0,56). DC eşanjör, güneş kazancı ve ayar noktası sonucu az değiştiriyor.
+
+**Hepsi birlikte (200 örnek), sonucun tuttuğu örneklerin payı:**
+
+| | S1: LFP kazanç getirmez | S2: fan + yük ayırma ≥ %40 azaltır | S3: birlikte en iyi | Oran, ortanca (%5–%95) |
+|---|---|---|---|---|
+| Antalya | %71 | %64 | %65 | 0,53 (0,27–0,84) |
+| Erzurum | %44 | %45 | %46 | 0,63 (0,30–0,88) |
+
+**Bulgular:**
+
+1. **DC fan + yük ayırma her durumda işe yarıyor, ama ne kadar yaradığı varsayımlara bağlı.** 200 örneğin hepsinde olasılığı düşürüyor (en kötü örnekte %7), %95'inde en az %12–16 düşürüyor; ortanca kazanç sıcakta %47, soğukta %37. "Riski yarıya indirir" cümlesi sıcak bölge için makul bir ortanca, ama kesin bir sayı değil: doğru ifade "riski üçte bir ile üçte iki arasında azaltır".
+2. **Önlemin sonucu kabin varsayımlarına neredeyse duyarsız.** Kabin ısı sığası dört kat değişince bugünkü kabinin olasılığı 0,29'dan 0,66'ya çıkıyor, ama DC fan + yük ayırma 0,21–0,23 arasında kalıyor. Sebebi: fan çalışınca sahayı artık ısı değil akü düşürüyor, ve akünün dayanımı kabinin ısıl özelliklerinden bağımsız. Önlemin değeri, bilinmeyen kabin özelliklerine değil, ölçülebilen DC yük ve akü sağlığına bağlı.
+3. **"LFP kazanç getirmez" sonucu yalnız ısının baskın olduğu kabinler için doğru.** Kabin ağır (ısı sığası yüksek), duvarı ısıyı iyi geçiriyor, yükün az kısmı ısıya dönüyor ya da akü yaşlıysa, kabin daha geç ısınıyor ve sahayı yine akü düşürmeye başlıyor. O zaman LFP'nin daha fazla kullanılabilir enerjisi işe yarıyor (Erzurum, akü sağlığı 0,7: 0,40 → 0,36). Soğuk iklimde bu durum daha sık; bu yüzden Erzurum'da S1 örneklerin ancak %44'ünde tutuyor.
+4. **Kesinti süresi dağılımı sıralamayı değiştirmiyor.** k = 0,7 olasılıkları düşürüyor (kısa kesinti çok), k = 1,5 yükseltiyor, ama önlemlerin sırası aynı kalıyor.
+5. **Pratik ders:** Önlemin hangi sahada ne kadar kazandıracağı, sahanın ısıl davranışına bağlı. Bir sahada kesintide kabin sıcaklığının ne hızla yükseldiğini bir kez ölçmek (ya da saha alarm kayıtlarından okumak), ikizin en belirsiz iki değerini (ısı sığası ve ısıya dönen yük payı) daraltır.
+
+### Sonuçlar: veri merkezi salonu
+
+| Değiştirilen değer (±%30) | Temel (s) | Hepsi birlikte (s) |
+|---|---|---|
+| Hiçbiri | 27 | 252 |
+| Sunucu ısı sığası | 27 | 251–254 |
+| Sunucu–hava ısı geçişi | 25–28 | 238–268 |
+| Boru suyu hacmi | 27 | 250–255 |
+| Soğutucu yükselme süresi | 27 | 252 |
+| Salon hava hacmi | 19–35 | 238–266 |
+| Kabin kütlesi | 27 | 251–254 |
+
+Hepsi birlikte 200 örnekte: sonuç örneklerin **%100'ünde** tutuyor. Üç önlem birlikte 223–279 s; tek önlemlerin en iyisi en çok 50 s.
+
+**Bulgular:**
+
+1. **Veri merkezi sonucu varsayımlara karşı sağlam.** Kalibrasyonla bulunan değerler ±%30 değişse de sıralama ve büyüklük aynı kalıyor.
+2. **İlk saniyeleri hava hacmi belirliyor.** Soğutma durunca salon havası ilk anda P / C_hava hızıyla ısınıyor (P: BT gücü, C_hava: havanın ısı sığası); sunucuların katı kısımları ısıyı yavaş alıyor. Bu yüzden 32 °C'ye kadar geçen süre en çok hava hacmine bağlı, kalibrasyon değerlerine az bağlı. Bu, sonucun en çok kalibrasyonun en zayıf olduğu yerden etkilenmediği anlamına geliyor.
+3. **Depo boyutu için bu kadar sağlamlık yok.** Doğrulama bölümünde görüldüğü gibi model gereken depoyu %15–42 küçük buluyor. Duyarlılık sonucu önlemlerin karşılaştırılmasını destekliyor, depo hacmini değil.
+
+### Sınırlar
+
+- Aralıklar mühendislik yargısıyla seçildi, ölçülmüş dağılımlardan değil. Monte Carlo payları "bu aralıklar içinde" geçerli.
+- Varsayımlar birbirinden bağımsız seçildi. Gerçekte bazıları birlikte değişir (ör. ağır beton kabinin hem ısı sığası hem duvar iletkenliği farklıdır).
+- Monte Carlo'da kesintiler her 6 saatte başlatıldı (ana çalışmada 3 saat); tek tek değiştirmede 3 saat korundu.
