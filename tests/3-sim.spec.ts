@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { templateById } from '../src/layers/1-equipment'
+import { EQUIPMENT_AIR_C, templateById } from '../src/layers/1-equipment'
 import { simulate, snapshot } from '../src/layers/3-calc'
 
 test('a healthy generator keeps the rural site up through a four-hour outage', () => {
@@ -40,4 +40,21 @@ test('the cabin heats once the cooler loses its power', () => {
   const before = result.samples.find((s) => s.min >= 25)?.cabinC ?? 0
   const later = result.samples.find((s) => s.min >= 120)?.cabinC ?? 0
   expect(later).toBeGreaterThan(before + 2)
+})
+
+test('on a hot day without the cooler the cabin passes the ETSI limit before the battery runs out', () => {
+  const site = templateById('kirsal').site
+  const result = simulate(site, { outsideAt: () => 38, generatorFails: true, outage: { startMin: 30, durationMin: 600 } })
+  expect(EQUIPMENT_AIR_C.exceptionalHigh).toBe(45)
+  expect(result.overheatMin).not.toBeNull()
+  expect(result.siteDownMin).not.toBeNull()
+  expect(result.overheatMin ?? Infinity).toBeLessThan(result.siteDownMin ?? 0)
+  expect(result.events.some((e) => e.kind === 'cooling' && e.text.includes('45 °C'))).toBe(true)
+})
+
+test('on a cool day the battery, not the heat, ends the outage', () => {
+  const site = templateById('kirsal').site
+  const result = simulate(site, { outsideAt: () => 5, generatorFails: true, outage: { startMin: 30, durationMin: 600 } })
+  expect(result.siteDownMin).not.toBeNull()
+  expect(result.overheatMin).toBeNull()
 })

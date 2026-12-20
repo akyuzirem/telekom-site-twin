@@ -2,7 +2,7 @@
 
 **Telekom sahalarında akü otonomisi ile ısıl dayanım arasındaki denge**
 
-> Durum: çerçeve ve ilk hesap (Aralık 2026). Neyin neden yapıldığı [gunluk.md](gunluk.md) dosyasında adım adım anlatılır.
+> Durum: çerçeve, ilk hesap ve ikizle yapılan ilk karşılaştırma (Aralık 2026). Neyin neden yapıldığı [gunluk.md](gunluk.md) dosyasında adım adım anlatılır.
 
 ## Soru
 
@@ -69,3 +69,35 @@ Bu çalışma iki soruya cevap arar. Hangi iklimde, hangi kesinti süresinde, ha
 - 45 °C, ETSI'nin soğutma arızası sonrası için verdiği istisnai üst sınırdır. Gerçek cihazın kapanma sıcaklığı üreticiye göre değişir.
 - Otonomi sabit 4 saat alındı; eşanjör fanının aküden çektiği enerji henüz hesaba katılmadı.
 - Ölçümle doğrulanmadı.
+
+## Isı mı, akü mü? (ikizin kendi simülasyonuyla)
+
+[`calisma.ts`](calisma.ts) betiği bu deponun zamanlı simülasyonunu (`simulate`) gerçek 2024 saatlik sıcaklıklarla çalıştırır.
+
+- **Saha:** kırsal şablon; 3 kW DC yük, 2 × 200 Ah dizi, sağlık %90, jeneratör yok.
+- **Kesinti:** 2024 boyunca her 3 saatte bir başlatılır ve 12 saat izlenir.
+- **Kaydedilenler:** kabinin ETSI 45 °C sınırını geçtiği an (`overheatMin`) ve akünün LVD-2'ye indiği an (`siteDownMin`).
+- **Kesinti olasılıkları:** TEDAŞ 2024 ortalamaları kullanıldı. Bildirimsiz kesinti ortalama 62 dk, bildirimli kesinti ortalama 214 dk. Sürelerin üstel dağıldığı varsayıldı.
+- **Çıktı:** [`sonuc/calisma.json`](sonuc/calisma.json).
+
+| Soğutma | Akü | Temmuzda sahayı ilk düşüren ısı (Antalya / Diyarbakır / Ankara / Erzurum) | Temmuz medyanı, saat (Antalya) | Ortalama bildirimli kesinti servis kaybettirir (Antalya) |
+|---|---|---|---|---|
+| Yalnız klima | VRLA | %100 / %100 / %100 / %100 | 2,5 | %44 |
+| Yalnız klima | LFP | %100 / %100 / %100 / %100 | 2,5 | %44 |
+| Klima + DC eşanjör | VRLA | %40 / %48 / %12 / %0 | 4,2 | %32 |
+| Klima + DC eşanjör | LFP | %45 / %51 / %17 / %0 | 5,1 | %26 |
+| Yalnız DC eşanjör | VRLA | Temmuz saatlerinin %57'sinde kabin kesintiden önce zaten 45 °C'nin üstünde (Diyarbakır %61, Ankara %25) | – | – |
+
+**Bulgular:**
+
+1. **Yalnız klimalı kabinde aküyü büyütmek hiçbir şey değiştirmiyor.** VRLA ile LFP aynı süreyi veriyor, çünkü sahayı her zaman ısı düşürüyor. Temmuzda dört şehirde de bu böyle; yıl boyunca bakıldığında Erzurum'da bile kesintilerin %66–83'ünde böyle. Kapalı ve iyi yalıtılmış bir kabin, kendi cihaz ısısıyla 2–4 saatte sınıra ulaşıyor.
+2. **Aküden beslenen 150 W'lık bir DC eşanjör fanı tabloyu değiştiriyor.** Serin şehirlerde sahayı yeniden akü sınırlıyor. Sıcak şehirlerde temmuzda kesintilerin yaklaşık yarısında yine ısı önce geliyor.
+3. **LFP'nin fazladan enerjisi ancak ısı bağlayıcı değilse işe yarıyor.** Sıcak şehirlerde, temmuzda LFP ile ısının önce geldiği kesintilerin payı artıyor. Yani akü büyüdükçe darboğaz soğutmaya kayıyor.
+4. **Yalnız eşanjörlü kabin sıcak iklimde bir tasarım sorunu.** Kabin kesinti olmadan da sınırın üstünde kalıyor.
+5. **Jeneratörsüz bir sahaya ortalama bir bildirimli kesinti gelirse,** soğutma düzenine göre %24–44 olasılıkla servis kesiliyor. Bildirimsiz kesintide bu olasılık %1–6. Bildirimli kesinti önceden bilindiği için gerçekte jeneratör götürülebilir; bu sayılar "hiçbir şey yapılmazsa" durumunu gösteriyor.
+
+**Sınırlılıklar:**
+- Tek saha şablonu ve tek ısıl kütleli kabin modeli kullanıldı.
+- 45 °C'de cihazın kapandığı varsayılmadı; sınırın aşıldığı an "servis riski" olarak sayıldı.
+- Kesinti sürelerinin dağılımı varsayım; TEDAŞ raporunda yalnız ortalamalar var.
+- Akü sıcaklıkla yıpranması henüz hesaba katılmadı.

@@ -76,6 +76,32 @@ Sıradaki adım, bunu telekom-site-twin'in zamanlı simülasyonuyla (akü SoC'si
 
 **Hâlâ eksik olan:** Dağıtım bölgesi bazında kesinti verisi (ELDER raporu; sitesi farklı bir adresten açılıyor) ve kesinti sürelerinin dağılımı. Ortalamalar elimizde, dağılım yok. Monte Carlo'da bunun için varsayılan bir dağılım kullanılacak ve bu açıkça yazılacak.
 
+## 6. İkizin kendi simülasyonuyla: ısı mı, akü mü?
+
+İlk hesap yalnız kabin sıcaklığına bakıyordu. Asıl soru ise *hangisinin önce geldiği*: akünün bitmesi mi, kabinin ısınması mı?
+
+Bu soruyu cevaplamak için ayrı bir model yazmak yerine telekom-site-twin'in zaten var olan zamanlı simülasyonu kullanıldı. Bu simülasyonda kabin ısısı, akünün dolum durumu, LVD kademeleri ve eşanjör fanının aküden çektiği güç birbirine bağlı. Böylece öğretici ikiz ile araştırma aynı kodu kullanıyor; araştırmanın sonucu uygulamada da görülebilecek.
+
+**Simülasyona eklenen tek şey:** ETSI'nin 45 °C sınırı (katman 1'de, kaynağıyla birlikte). Kabin bu sınırı geçtiği an artık sonuçta `overheatMin` olarak kaydediliyor ve olay günlüğüne yazılıyor. Önce bunu sınayan iki test yazıldı ve testlerin başarısız olduğu görüldü, sonra kod yazıldı:
+- sıcak bir günde klimasız kabin, akü bitmeden sınırı geçiyor;
+- soğuk bir günde sahayı akü bitiriyor.
+
+**Deney ([calisma.ts](calisma.ts)):**
+- 4 şehir × 3 soğutma düzeni × 2 akü kimyası;
+- her biri için 2024'ün her 3 saatinde bir kesinti;
+- toplam yaklaşık 70.000 simülasyon, birkaç saniyede.
+
+Kesinti süreleri için TEDAŞ'ın ortalamaları kullanıldı. Sürelerin dağılımı bilinmediği için üstel dağılım varsayıldı.
+
+**Beklenmedik sonuç:** Yalnız klimalı bir kabinde VRLA ile LFP *tamamen aynı* sonucu veriyor. Çünkü saha akü bitmeden ısıdan düşüyor: temmuzda dört şehirde de, yıl boyunca bakıldığında Erzurum'da bile kesintilerin çoğunda. Yani bu tür sahada akü yatırımı kesinti dayanımını hiç artırmıyor. Isıyı dışarı atacak, aküden beslenen küçük bir DC fan (150 W) tabloyu değiştiriyor. Ama sıcak şehirlerde temmuzda o da yetmiyor ve daha büyük akü, darboğazı soğutmaya kaydırıyor.
+
+Çalışmanın ana cümlesi artık şu olabilir: **"Sıcak bölgelerde kesinti dayanımını akü değil, kesintide çalışabilen soğutma belirliyor."**
+
+**Sıradaki sorular:**
+- Hangi yük ayırma (LVD) stratejisi kabini serin tutar? Isı yükünü erken düşürmek dayanımı uzatır mı?
+- Akünün sıcaklıkla yıpranması (bess-twin) hesaba girince tablo nasıl değişiyor?
+- Karar haritasının görselleştirilmesi.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
