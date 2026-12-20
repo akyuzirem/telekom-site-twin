@@ -185,6 +185,33 @@ Buraya kadar bütün şehirleri Türkiye ortalamasıyla hesapladık, çünkü EL
 - **Gerekçe:** Aynı önlem kesintinin sık olduğu yerde yılda daha çok servis kaybını önlüyor (Diyarbakır'da 5,2, Ankara'da 0,9 kez).
 - **Risk ve önlemi:** Bölge ortalaması kırsal hattı olduğundan iyi gösterebilir. Sahanın kendi kesinti kaydı (saha alarm geçmişi) varsa bölge ortalamasının yerine o kullanılmalı.
 
+## 12. Aşama 2: veri merkezi
+
+Telekom kabininin sonucu şuydu: sahayı akü değil, duran soğutma düşürüyor. Bunu veri merkezine taşıdık, çünkü orada aynı sorun daha keskin. Sunucular UPS'te, ama soğutma genelde değil.
+
+**Önce kaynak aradık.** Konuya tam oturan bir çalışma bulduk: Schneider Electric'in White Paper 179'u, "Data Center Temperature Rise During a Cooling System Outage" (2013). Çalışma bir örnek salonun bütün ölçülerini, sonuçlarını grafik ve tablo olarak veriyor. Bir de veri merkezi laboratuvarında yapılmış bir deney çalışması okuduk (Tradat ve diğerleri, IEEE ITherm 2018). Bu çalışma jeneratörün soğutmayı geri getirmesinin 10–20 saniye ya da daha uzun sürebildiğini söylüyor. İkisine erişmek için çalışma ortamının izin listesine iki site eklendi.
+
+**Model.** Telekom kabinindeki tek düğümlü ısıl modeli üç düğüme genişlettik: salon havası, sunucuların katı kısımları ve soğuk su. Çalışmanın kendisi de aynı türden bir "iyi karışmış hava" modeli kullanıyor. Önce testler yazıldı (kırmızı), sonra model.
+
+**Kalibrasyon: üç deneme.**
+- *Birinci deneme:* Modeli, çalışmanın Tablo 2'sindeki depo hacimlerine ve iki sıcaklık değerine oturtmaya çalıştık. Uyum zayıf çıktı ve parametreler arama sınırlarına dayandı. Sınıra dayanan parametre, modelin bir şeyi eksik anlattığının işareti.
+- *İkinci deneme:* Depoyu katmanlı (soğuk su altta, sıcak su üstte) modelledik ve soğutucunun tam kapasiteye çıkış süresini ekledik. Uyum düzelmedi; ayrıca enerji korunum testi bir hatayı yakaladı (kısmi akışta ısı kayboluyordu). Hata düzeltildi.
+- *Üçüncü deneme:* Çalışmanın grafiklerini görüntüye çevirip eğrileri okuduk. İki şey öğrendik: salon kesintiden önce 27,5 °C'de başlıyor (bizim arama sınırımız 27'ydi, parametre bu yüzden sınıra dayanıyordu), ve eğriler suyun karışık davrandığını gösteriyor. Karışık su modeline döndük ve 8 eğri noktasına oturttuk. Ortalama hata 0,86 °C oldu; parametreler fiziksel olarak makul çıktı.
+
+**Doğrulama.** Tablo 2'yi kalibrasyondan çıkarıp ayrı bir sınav olarak kullandık. Model eğilimi doğru veriyor ama gereken depoyu %15–42 küçük buluyor. Bunu gizlemek yerine modelin ne için kullanılabileceğini daralttık: önlemleri karşılaştırmak ve sınırın ne zaman aşıldığını bulmak için evet, depo boyutlandırmak için hayır.
+
+**Sonuç:**
+- Kabin başına 8 kW'ta salon 27 saniyede, 20 kW'ta 10 saniyede 32 °C'yi aşıyor. UPS aküsü dakikalarca yeterken soğutma saniyeler içinde yetersiz kalıyor.
+- Tek bir önlem yetmiyor. Fan ve pompaları UPS'e almak, soğuk su deposu ve hızlı soğutucu birlikte sınırı 8 kW'ta 4 dakikaya, 12 kW'ta 2,6 dakikaya öteliyor.
+- Fan ve pompaları UPS'e almanın akü bedeli BT yükünün yaklaşık %10'u.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Yüksek yoğunluklu salonlarda soğutmanın hareketli kısımlarını (fan, pompa) UPS'e al ve soğuk su deposu ekle; hızlı kalkan soğutucuyu yeni yatırımlarda seç.
+- **Gerekçe:** UPS aküsü dakikalarca yetiyor, salon ise saniyeler içinde sınırı aşıyor. Depolanan soğuk ancak fan ve pompa çalışırsa kullanılabiliyor. Bunun bedeli UPS aküsünde yaklaşık %10 artış; soğutucunun tamamını UPS'e almak ise %30.
+- **Risk ve önlemi:** Model salonu tek sıcaklıkla anlatıyor ve depoyu olduğundan küçük buluyor. Gerçek bir tasarımda depo hacmi CFD ve üretici verisiyle doğrulanmalı.
+
+**Telekomla bağlantı:** İki ölçekte de aynı ders çıktı. Kesinti dayanımını akünün büyüklüğü değil, soğutmanın kesintide çalışıp çalışmadığı belirliyor. Telekom kabininde bunun cevabı aküden beslenen bir DC fan, veri merkezinde UPS'ten beslenen fan ve pompalar artı soğuk su deposu.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
@@ -211,3 +238,7 @@ Buraya kadar bütün şehirleri Türkiye ortalamasıyla hesapladık, çünkü EL
 - Kabin ısıl modeli: A. Petraglia, A. Spagnuolo, C. Vetromile, A. D'Onofrio, C. Lubritto, "Heat flows and energetic behavior of a telecommunication radio base station", *Energy* 89 (2015) 75–83, [doi:10.1016/j.energy.2015.07.044](http://dx.doi.org/10.1016/j.energy.2015.07.044), [arXiv:1509.01197](https://arxiv.org/abs/1509.01197)
 - LFP yaşlanma modeli: bess-twin, `src/layers/3-calc/aging.ts` (yarı ampirik takvim ve çevrim yaşlanması; kimya için genel parametreler)
 - İklim verisi: [NOAA ISD (AWS açık veri)](https://registry.opendata.aws/noaa-isd/)
+- Veri merkezi soğutma kesintisi:
+  - P. Lin, S. Zhang, J. VanGilder, "Data Center Temperature Rise During a Cooling System Outage", Schneider Electric White Paper 179, Rev 0, 2013 ([PDF](https://www.sustainabilitymatters.net.au/content/sustainability/white-paper/data-centre-temperature-rise-during-a-cooling-system-outage-303657868/download)); örnek 1, Şekil 1, 4, 5 ve Tablo 2
+  - M. I. Tradat ve diğerleri, "The Impact of Cold Aisle Containment Pressure Relief on IT Availability", 17th IEEE ITherm Conference, 2018 ([PDF](https://par.nsf.gov/servlets/purl/10074935))
+
