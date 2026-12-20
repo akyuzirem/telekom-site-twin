@@ -149,6 +149,16 @@ Düzeltme bir önceki adımın sayılarını da değiştirdi. Örneğin klima + 
 - **Gerekçe:** Aynı enerji tasarrufu VRLA'da aküyü 2–3 yıl erken değiştirmeye mal oluyor, LFP'de olmuyor.
 - **Risk ve önlemi:** Sıcak kabinde kesinti daha sıcak başlar ve Antalya gibi yerlerde kaybın ısıdan gelme payı artar. Bu yüzden yüksek ayar noktası, kesintide çalışan DC fan ve yük ayırmayla (adım 7) birlikte uygulanmalı.
 
+## 9. Karar haritası
+
+Buraya kadar her adım kendi tablosunu üretti. Bir karar verecek kişi için bunları tek bakışta okunur hale getirmek gerekiyordu. Bu yüzden iki çalışmanın sonuçlarını tek bir ısı haritasında topladık: satırlar önlemler, sütunlar şehirler, hücreler bildirimli bir kesintinin sahayı servis dışı bırakma olasılığı.
+
+**Neden bu biçim.** Okuyucunun yapacağı iş karşılaştırma: "hangi önlem, hangi şehirde, ne kadar". Tek renk tonlu bir ölçek (açık = düşük risk, koyu = yüksek risk) ve her hücrede yazılı değer, hem renge hem sayıya bakan okuyucu için yeterli. Bir sütun da her önlemin bedelini adıyla yazıyor; fiyat koymadık, çünkü elimizde kaynağı olan bir fiyat yok.
+
+**Neyi dışarıda bıraktık.** Yalnız eşanjörlü kabin: sıcak aylarda kabin kesintiden önce zaten 45 °C'nin üstünde. Bu ölçü o saatleri saymadığı için bu satır olduğundan iyi görünürdü. Yanıltıcı bir satırı göstermektense çıkarmayı seçtik ve nedenini yazdık.
+
+**Okunan sonuç:** En pahalı görünen önlem (akü değişimi) klimalı kabinde hiçbir şey kazandırmıyor; en ucuz iki önlem birlikte riski sıcak bölgelerde yarıya indiriyor.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
