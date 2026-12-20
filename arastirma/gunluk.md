@@ -159,6 +159,14 @@ Buraya kadar her adım kendi tablosunu üretti. Bir karar verecek kişi için bu
 
 **Okunan sonuç:** En pahalı görünen önlem (akü değişimi) klimalı kabinde hiçbir şey kazandırmıyor; en ucuz iki önlem birlikte riski sıcak bölgelerde yarıya indiriyor.
 
+## 10. Araştırmayı uygulamaya taşımak
+
+Bulgular yalnız betiklerde kalırsa okuyan kişi onları deneyemez. Bu yüzden uygulamanın "Kesinti senaryosu" sayfasına iki şey eklendi:
+- **Yük ayırma seçimi:** kritik olmayan yük akü azalınca (LVD-1), kabin 40 °C olunca ya da kesinti başlar başlamaz ayrılabiliyor. Bu, 7. adımdaki üç politikanın aynısı.
+- **45 °C cihaz sınırı:** kabin sıcaklığı grafiğinde akü sınırının yanında ETSI sınıf 3.1'in istisnai sınırı çizgi olarak görünüyor. Sonuç kutusunda sınırın kesintinin kaçıncı saatinde aşıldığı yazıyor.
+
+Örnek: kırsal saha, sıcak iklimde temmuz, saat 15:00'te başlayan 4 saatlik kesinti, jeneratör arızalı. Yük yalnız LVD-1'de ayrılırsa kabin 2 sa 10 dk sonra 45 °C'yi aşıyor ve saha 3 sa 57 dk sonra düşüyor. Yük kesinti başında ayrılırsa sınır 3 sa 02 dk sonra aşılıyor ve saha kesinti bitene kadar ayakta kalıyor. Uygulamada bu iki durumu art arda oynatmak, haritadaki farkı tek bir kesinti üzerinde gösteriyor.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
