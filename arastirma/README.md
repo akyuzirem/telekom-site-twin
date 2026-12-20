@@ -373,3 +373,84 @@ Hepsi birlikte 200 örnekte: sonuç örneklerin **%100'ünde** tutuyor. Üç ön
 - Aralıklar mühendislik yargısıyla seçildi, ölçülmüş dağılımlardan değil. Monte Carlo payları "bu aralıklar içinde" geçerli.
 - Varsayımlar birbirinden bağımsız seçildi. Gerçekte bazıları birlikte değişir (ör. ağır beton kabinin hem ısı sığası hem duvar iletkenliği farklıdır).
 - Monte Carlo'da kesintiler her 6 saatte başlatıldı (ana çalışmada 3 saat); tek tek değiştirmede 3 saat korundu.
+
+## UPS aküsü: kaç dakika işe yarar, fan ve pompaları taşımak neye mal olur?
+
+Veri merkezi çalışması, fan ve pompaları UPS'e almanın BT yükünün yaklaşık %10'u kadar ek güç istediğini bulmuştu. Bu bölüm bunu aküye çeviriyor ve iki kimyayı karşılaştırıyor. LFP tarafı [bess-twin](https://github.com/akyuzirem/bess-twin)'in hücre modeliyle hesaplandı. [`ups_aku.ts`](ups_aku.ts), çıktı [`sonuc/ups_aku.json`](sonuc/ups_aku.json). Betik bess-twin deposunun bu deponun yanında olmasını bekliyor (ya da `BESS_TWIN_DIR`).
+
+### Yöntem
+
+**Salon:** Önceki bölümdeki kalibre salon, 100 kabin × 8 kW = 800 kW BT. Fan ve pompalarla UPS yükü 883 kW, soğutucu da eklenirse 1043 kW. İnvertör verimi 0,95 (temsilî).
+
+**1. Kaç dakika işe yarar?** En kötü durum: jeneratör hiç gelmiyor. Fan ve pompalar UPS'te, soğutucu duruyor; salonu yalnız depodaki soğuk su soğutuyor. Salonun 32 °C'yi aşmasına kadar geçen süre, akünün "işe yarayan" dakikası. Bundan uzun akü sunucuları çalıştırır, ama sınırın üstündeki bir salonda.
+
+**2. Akü boyutu.**
+- *VRLA:* Yüksek akımlı bir UPS bloğunun (12 V) yayımlanmış sabit güç tablosu, 25 °C'de hücre başına 1,67 V'a kadar: 2 dk 6207 W, 4 dk 5325 W, 5 dk 5026 W, 6 dk 4794 W, 15 dk 3240 W (hücre başına 540 W); blok 43,9 kg ([veri sayfası](https://csb-battery.com/wp-content/uploads/2026/03/CSB-Datasheet-HRL12540W-01312026.pdf); değerler arama sonucundaki veri sayfası alıntılarından okundu, PDF'in kendisi çalışma ortamından açılamadı). Bu bloklar amper-saatle değil güçle verildiği için VRLA blok sayısı ve kütleyle karşılaştırıldı. Ömür sonu (%80 kapasite) için IEEE Std 485'teki 1,25 yaşlanma payı eklendi. Tablo 2–15 dakikayı kapsıyor; dışı hesaplanmadı.
+- *LFP:* bess-twin'in eşdeğer devre hücre modeli (açık devre gerilimi, iç direnç, iki RC çifti, ısınma, BMS akım sınırları). UPS'lerde kullanılan türden yüksek akımlı bir hücre tanımlandı (50 Ah, sürekli 4C; temsilî). Hücre ömür sonunda: kapasite %80, iç direnç bess-twin'in yaşlanma modelindeki gibi %40 fazla. Hücre dolu başlıyor (şamandıra şarjı), oda 25 °C, hava soğutmalı. Her süre için hücrenin BMS kesmeden taşıyabildiği en yüksek güç ikiye bölme ile bulundu.
+
+**3. Ömür.** Akü odası 20, 25, 30, 35 °C.
+- VRLA için ikizin kuralı: 10 yıl, her 10 °C'de yarıya.
+- LFP için iki tahmin. İkizin kuralı: 15 yıl, her 20 °C'de yarıya. bess-twin'in yarı ampirik takvim yaşlanması: dolu bekleme, yılda 12 test boşalması, %80'e kadar yıl.
+- Hangisi kısaysa o alındı. 15 yılda kaç takım akü alınacağı sayıldı.
+
+### Sonuçlar
+
+**Jeneratör hiç gelmezse salon kaç dakika 32 °C altında kalır? (8 kW/kabin)**
+
+| Soğuk su deposu | Fan ve pompalar UPS'te değil | Fan ve pompalar UPS'te |
+|---|---|---|
+| Yok | 27 s | 40 s |
+| 2,3 m³ | 27 s | 4,2 dk |
+| 5 m³ | 27 s | 7,8 dk |
+| 10 m³ | 27 s | 14 dk |
+| 20 m³ | 27 s | 26 dk |
+| 40 m³ | 27 s | 48 dk |
+
+**KW yük başına gereken akü (ömür sonunda, 25 °C):**
+
+| Süre | VRLA blok/kW | VRLA kg/kW | LFP kWh/kW | LFP kg/kW* | LFP'yi ne sınırlıyor |
+|---|---|---|---|---|---|
+| 2 dk | 0,20 | 8,8 | 0,34 | 3,8 | akım (4C) |
+| 5 dk | 0,25 | 10,9 | 0,34 | 3,8 | akım (4C) |
+| 10 dk | 0,31 | 13,4 | 0,36 | 4,0 | sıcaklık (hücre 46 °C) |
+| 15 dk | 0,39 | 16,9 | 0,41 | 4,5 | sıcaklık (hücre 48 °C) |
+| 30 dk | tablo dışı | – | 0,66 | 7,3 | enerji |
+
+\* Hücre kütlesi × 1,6 (modül, raf ve BMS payı; temsilî).
+
+**800 kW'lık salon, 5 dakikalık UPS:**
+
+| UPS'in beslediği | Yük (kW) | VRLA (blok / ton) | LFP (kWh) |
+|---|---|---|---|
+| Yalnız BT | 800 | 210 / 9,2 | 288 |
+| BT + fan ve pompa | 883 | 232 / 10,2 | 318 |
+| BT + fan, pompa ve soğutucu | 1043 | 274 / 12,0 | 376 |
+
+10 dakikada VRLA 257 / 284 / 335 blok, LFP 304 / 335 / 396 kWh.
+
+**Akü odası sıcaklığı ve 15 yıl (BT + fan ve pompa, 5 dk):**
+
+| Oda | VRLA ömrü | LFP, ikizin kuralı | LFP, bess-twin modeli | 15 yılda VRLA | 15 yılda LFP |
+|---|---|---|---|---|---|
+| 20 °C | 10 yıl | 15 yıl | > 60 yıl | 2 takım, 464 blok | 1 takım, 318 kWh |
+| 25 °C | 10 yıl | 15 yıl | 39 yıl | 2 takım, 464 blok | 1 takım, 318 kWh |
+| 30 °C | 7,1 yıl | 12,6 yıl | 21,5 yıl | 3 takım, 696 blok | 2 takım, 636 kWh |
+| 35 °C | 5,0 yıl | 10,6 yıl | 11,9 yıl | 3 takım, 696 blok | 2 takım, 636 kWh |
+
+### Bulgular
+
+1. **Fan ve pompalar UPS'te değilse akü dakikası soğutmaya yaramaz.** 40 m³ depo olsa bile salon 27 saniyede sınırı aşıyor, çünkü suyu ve havayı hareket ettiren yok. UPS'in geri kalan dakikaları sunucuları sınırın üstündeki bir salonda çalıştırıyor.
+2. **Akünün işe yarayan süresini depo belirliyor.** Fan ve pompalar UPS'teyken 5 dakikalık bir UPS'le eşleşen depo yaklaşık 2,5–3 m³; 10 dakikalık UPS için yaklaşık 6–7 m³. Depodan büyük akü ya da aküden büyük depo, öbürü bitince boşa kalıyor. Tasarımda ikisi birlikte seçilmeli.
+3. **Fan ve pompaları UPS'e almanın bedeli küçük.** 5 dakikalık UPS'te VRLA'da 22 blok (yaklaşık 1 ton), LFP'de 30 kWh ek akü, yani %10. Karşılığında jeneratör gelmezse salonun dayanımı 27 saniyeden depo kadar dakikaya çıkıyor.
+4. **LFP kısa sürede güçle, uzun sürede enerjiyle boyutlanıyor.** 5 dakikada LFP'yi enerji değil akım sınırı belirliyor: 5 dakika için alınan akü 9–10 dakikaya neredeyse ek maliyetsiz yetiyor (288 → 304 kWh). VRLA'da her ek dakika ek blok demek (210 → 257). LFP ile UPS'i 10 dakikaya, depoyu da 6–7 m³'e çıkarmak ucuz bir dayanım artışı.
+5. **10 dakikanın üstünde LFP'yi hücre sıcaklığı sınırlıyor.** Hava soğutmalı bir LFP dolabında hücreler 4C civarında 10–15 dakikada 45 °C'yi geçiyor ve BMS akımı kısıyor. Uzun dakikalar için ya daha düşük C oranında daha büyük akü ya da daha iyi soğutma gerekiyor.
+6. **Akü odasının sıcaklığı VRLA'da takım sayısını değiştiriyor.** 25 °C'de 15 yılda 2 takım VRLA, 30 °C'de 3. LFP 25 °C'de tek takımla 15 yılı çıkarıyor. Telekom kabinindeki "akü ömrü ile soğutma enerjisi" ödünleşimi burada da geçerli. Fark şu: veri merkezinde akü odası ayrı soğutulabildiği için onu 25 °C'de tutmak ucuz.
+7. **Kütle:** Aynı 5 dakika için LFP, VRLA'nın yaklaşık üçte biri ağırlıkta (3,8 ve 10,9 kg/kW). Bu, bina taşıma yükü ve yer açısından da önemli.
+
+### Sınırlar
+
+- VRLA tek bir ürünün tablosuyla temsil edildi ve değerler arama sonucundaki alıntılardan okundu. Başka bloklar farklı. Gerçek tasarımda seçilen ürünün tablosu kullanılmalı.
+- LFP hücresi temsilî (50 Ah, 4C, iç direnç bess-twin'in kimya varsayılanından). C oranı 2C olan bir hücreyle kısa sürelerde gereken kWh yaklaşık iki katına çıkar.
+- LFP ömrü için iki tahmin çok farklı (25 °C'de 15 ve 39 yıl). bess-twin modeli yalnız takvim yaşlanmasını anlatıyor. İkizin 15 yıllık kuralı ise elektroniği, BMS'yi ve garanti süresini de kapsayan bir tasarım ömrü. Kısa olan alındı.
+- Kesinti sırasında akü odası soğutmasının durması, deşarj sırasındaki ısınmaya eklenmedi.
+- Maliyet hesaplanmadı. Karşılaştırma blok, ton, kWh ve takım sayısıyla yapıldı.
