@@ -7,14 +7,17 @@ import { apparentKVA, autonomyH, calendarLifeY, coolerKW, cycleLifeY, deltaT, ge
 
 /** Envelope conductance of a closed cabin, W/K: heat that leaves through the walls with no fan running. */
 export const ENVELOPE_W_PER_K = 20
+/** The envelope conductance of a site's cabin: its own figure if it has one, else the representative one. */
+export const envelopeWPerK = (site: Site) => site.cabin?.envelopeWPerK ?? ENVELOPE_W_PER_K
 
 export type CoolingState = { mode: 'esanjor' | 'klima' | 'yetersiz'; cabinC: number; coolingKW: number }
 
 /** How the cooling runs for a heat load and outside temperature, with AC power on hand or not. */
 export function cooling(site: Site, heatW: number, outsideC: number, acAvailable = true): CoolingState {
   const c = site.cooling
+  const envelope = envelopeWPerK(site)
   const exchanger = c.type !== 'klima' ? c.exchangerWPerK : 0
-  const freeC = outsideC + deltaT(heatW, exchanger + ENVELOPE_W_PER_K)
+  const freeC = outsideC + deltaT(heatW, exchanger + envelope)
   const canKlima = c.type !== 'esanjor' && acAvailable && c.klimaKW > 0
   if (!canKlima || (c.type === 'hibrit' && freeC <= c.setpointC)) {
     return { mode: exchanger > 0 ? 'esanjor' : 'yetersiz', cabinC: freeC, coolingKW: exchanger > 0 ? c.fanKW : 0 }
@@ -22,10 +25,10 @@ export function cooling(site: Site, heatW: number, outsideC: number, acAvailable
   // Cool enough without the compressor (a winter day with a cooler alone): the cabin floats below the setpoint.
   if (freeC <= c.setpointC) return { mode: 'klima', cabinC: freeC, coolingKW: 0 }
   const capW = c.klimaKW * 1000
-  const neededW = Math.max(0, heatW - ENVELOPE_W_PER_K * (c.setpointC - outsideC))
+  const neededW = Math.max(0, heatW - envelope * (c.setpointC - outsideC))
   if (neededW <= capW) return { mode: 'klima', cabinC: c.setpointC, coolingKW: coolerKW(neededW / 1000, c.cop) }
   // The cooler is too small: it runs flat out and the cabin settles above the setpoint.
-  return { mode: 'yetersiz', cabinC: outsideC + deltaT(heatW - capW, ENVELOPE_W_PER_K), coolingKW: coolerKW(capW / 1000, c.cop) }
+  return { mode: 'yetersiz', cabinC: outsideC + deltaT(heatW - capW, envelope), coolingKW: coolerKW(capW / 1000, c.cop) }
 }
 
 export type Warning = { level: 'bilgi' | 'uyari' | 'kritik'; text: string; concept?: string }

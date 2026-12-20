@@ -1,6 +1,6 @@
 import { EQUIPMENT_AIR_C, GENERATOR, RECTIFIER, ratings, rectifierEfficiency, type Site } from '../1-equipment'
 import { fuelLph, generatorLoadShare, inputKW } from './basics'
-import { cooling, ENVELOPE_W_PER_K } from './steady'
+import { cooling, envelopeWPerK } from './steady'
 
 // Layer 3 · Time-stepped simulation of a site through an outage, or of an off-grid site through days of generator
 // cycling. The model is a teaching model: one battery state of charge, one cabin temperature, an ATS with its timers
@@ -85,6 +85,8 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   const installedKW = site.rectifier.modules * RECTIFIER.moduleKW
   const c = site.cooling
   const exchanger = c.type !== 'klima' ? c.exchangerWPerK : 0
+  const envelope = envelopeWPerK(site)
+  const heatCapacity = site.cabin?.heatCapacityJK ?? CABIN_HEAT_CAPACITY
 
   let soc = Math.min(1, Math.max(socMin, sc.startSoc))
   // The cabin starts where its cooling holds it before anything happens.
@@ -211,16 +213,16 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     const solarW = site.solarGainW * sun(hour)
     const heatW = (siteUp ? site.dcLoadKW * (shed ? 1 - site.sheddableShare : 1) * site.cabinHeatShare * 1000 : 0) + rectLossKW * 1000 + solarW
     const canKlima = c.type !== 'esanjor' && c.klimaKW > 0 && acOn
-    const freeFitsC = outsideC + heatW / (exchanger + ENVELOPE_W_PER_K)
+    const freeFitsC = outsideC + heatW / (exchanger + envelope)
     const wantKlima = canKlima && cabinC > c.setpointC - 0.5 && (c.type === 'klima' || freeFitsC > c.setpointC)
     if (wantKlima !== klimaOn && c.type !== 'esanjor') {
       if (!wantKlima && klimaOn && !acOn) note(min, 'cooling', 'Klima durdu: AC yok. Kabin ısınmaya başladı.')
       klimaOn = wantKlima
     }
     const exchangerOn = exchanger > 0 && siteUp && !(klimaOn && c.type === 'hibrit')
-    let removedW = ENVELOPE_W_PER_K * (cabinC - outsideC) + (exchangerOn ? exchanger * Math.max(0, cabinC - outsideC) : 0)
-    if (klimaOn) removedW += Math.min(c.klimaKW * 1000, Math.max(0, heatW - ENVELOPE_W_PER_K * (cabinC - outsideC)) + THERMOSTAT_W_PER_K * (cabinC - c.setpointC + 0.5))
-    cabinC += ((heatW - removedW) * sc.stepS) / CABIN_HEAT_CAPACITY
+    let removedW = envelope * (cabinC - outsideC) + (exchangerOn ? exchanger * Math.max(0, cabinC - outsideC) : 0)
+    if (klimaOn) removedW += Math.min(c.klimaKW * 1000, Math.max(0, heatW - envelope * (cabinC - outsideC)) + THERMOSTAT_W_PER_K * (cabinC - c.setpointC + 0.5))
+    cabinC += ((heatW - removedW) * sc.stepS) / heatCapacity
     if (overheatMin === null && siteUp && cabinC > EQUIPMENT_AIR_C.exceptionalHigh) {
       overheatMin = min
       note(min, 'cooling', `Kabin ${EQUIPMENT_AIR_C.exceptionalHigh} °C'yi aştı: cihazların istisnai sınırı (ETSI sınıf 3.1).`)

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { EQUIPMENT_AIR_C, templateById } from '../src/layers/1-equipment'
-import { simulate, snapshot } from '../src/layers/3-calc'
+import { cloneSite, EQUIPMENT_AIR_C, templateById } from '../src/layers/1-equipment'
+import { cooling, simulate, snapshot } from '../src/layers/3-calc'
 
 test('a healthy generator keeps the rural site up through a four-hour outage', () => {
   const result = simulate(templateById('kirsal').site, { outsideAt: () => 30 })
@@ -76,4 +76,19 @@ test('shedding on heat waits for the cabin to pass the normal limit', () => {
   expect(result.shedMin ?? 0).toBeGreaterThan(30)
   expect(shedAt?.cabinC ?? 0).toBeGreaterThan(EQUIPMENT_AIR_C.normalHigh)
   expect(result.events.some((e) => e.kind === 'battery' && e.text.includes('ısı'))).toBe(true)
+})
+
+test('a cabin with more thermal mass overheats later; a leakier one floats closer to outside', () => {
+  const site = cloneSite(templateById('kirsal').site)
+  site.generator.installed = false
+  const run = (s: typeof site) => simulate(s, { hours: 8, startHour: 13, outsideAt: () => 35, outage: { startMin: 0, durationMin: 480 }, stepS: 30 })
+  const heavy = { ...site, cabin: { heatCapacityJK: 1_200_000 } }
+  const light = run(site).overheatMin
+  const late = run(heavy).overheatMin
+  expect(light).not.toBeNull()
+  // Later, or not at all before the battery runs out.
+  expect(late === null || late > (light as number) * 1.5).toBe(true)
+  const sealed = cooling({ ...site, cooling: { ...site.cooling, type: 'esanjor', klimaKW: 0 } }, 1000, 20)
+  const leaky = cooling({ ...site, cabin: { envelopeWPerK: 40 }, cooling: { ...site.cooling, type: 'esanjor', klimaKW: 0 } }, 1000, 20)
+  expect(leaky.cabinC).toBeLessThan(sealed.cabinC)
 })
