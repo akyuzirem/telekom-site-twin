@@ -40,15 +40,15 @@ export const LAYOUTS: Layout[] = [
 ]
 
 /** Hourly air temperature for a year in local time (UTC+3), gaps filled linearly. NOAA ISD-lite. */
-export async function hourly(station: string): Promise<number[]> {
-  const url = `https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/${YEAR}/${station}-99999-${YEAR}.gz`
+export async function hourly(station: string, year = YEAR): Promise<number[]> {
+  const url = `https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/${year}/${station}-99999-${year}.gz`
   const text = gunzipSync(Buffer.from(await (await fetch(url)).arrayBuffer())).toString()
   const hours = 366 * 24
   const t: (number | null)[] = new Array(hours).fill(null)
   for (const line of text.split('\n')) {
     const f = line.trim().split(/\s+/)
     if (f.length < 5 || f[4] === '-9999') continue
-    const at = (Date.UTC(+f[0], +f[1] - 1, +f[2], +f[3]) - Date.UTC(YEAR, 0, 1)) / 3_600_000 + UTC_OFFSET_H
+    const at = (Date.UTC(+f[0], +f[1] - 1, +f[2], +f[3]) - Date.UTC(year, 0, 1)) / 3_600_000 + UTC_OFFSET_H
     if (at >= 0 && at < hours) t[at] = +f[4] / 10
   }
   const known = t.flatMap((v, i) => (v === null ? [] : [i]))

@@ -454,3 +454,99 @@ Veri merkezi çalışması, fan ve pompaları UPS'e almanın BT yükünün yakla
 - LFP ömrü için iki tahmin çok farklı (25 °C'de 15 ve 39 yıl). bess-twin modeli yalnız takvim yaşlanmasını anlatıyor. İkizin 15 yıllık kuralı ise elektroniği, BMS'yi ve garanti süresini de kapsayan bir tasarım ömrü. Kısa olan alındı.
 - Kesinti sırasında akü odası soğutmasının durması, deşarj sırasındaki ısınmaya eklenmedi.
 - Maliyet hesaplanmadı. Karşılaştırma blok, ton, kWh ve takım sayısıyla yapıldı.
+
+## Afet senaryosu: günlerce süren kesintide jeneratör ve yakıt kime gitmeli?
+
+Önceki bölümler tek bir sahaya ve birkaç saatlik kesintiye bakıyordu. 6 Şubat 2023 depremlerinde sorun bambaşkaydı: şubat ayıydı, kabinler ısıdan değil enerjiden düştü. Şebeke günlerce gelmedi, aküler birkaç saatte bitti, sahalar jeneratör ve yakıt bekledi. BTK'ya göre bölgedeki 8.900 baz istasyonundan 2.451'i devre dışı kaldı; operatörler bölgeye 3.485 jeneratör, 190 mobil baz istasyonu gönderdi ([Türk İnternet](https://turk-internet.com/btk-operatorlere-6-subat-depremi-icin-sorusturma-acti/), [Paratic](https://paratic.com/deprem-bolgesindeki-2451-baz-istasyonu-calismiyor/)). BTK Başkanı asıl sorunun elektrik kesintisi, akaryakıt ve hava koşulları olduğunu söyledi ([Sözcü](https://www.sozcu.com.tr/btk-baskani-asil-problem-elektrik-kesintisi-akaryakit-ve-hava-kosullariydi-wp7636135), [Webtekno](https://www.webtekno.com/btk-baz-istasyonlari-sorunun-kucuk-kismi-h133349.html)).
+
+Bu bölümün sorusu: **Elde sınırlı jeneratör, ekip ve yakıt varken bir bölgede bir haftada en çok abone-saatini nasıl ayakta tutarız? Ve kesintiden önce ne hazırlanmalı?** [`afet.ts`](afet.ts), çıktı [`sonuc/afet.json`](sonuc/afet.json).
+
+### Model
+
+**Bölge (genel, gerçek bir operatörün sahaları değil):** 100 × 100 km. Şehir merkezinde 60 kentsel saha, 15 toplama (hub) sahası, çevrede 90 kırsal saha. Kırsal sahaların yarısı en yakın hub'ın arkasında: hub düşerse onlar da düşer. Abone sayıları kentsel 4.000, kırsal 600, hub 1.200 (temsilî). Her senaryo 20 farklı rastgele bölgede koşturuldu; tablolar ortalamayı veriyor.
+
+**Sahaların başlangıç durumu (temsilî):**
+- Sabit jeneratörü olanlar: kentsel %10, kırsal %25, hub'ların tamamı. Depo 150 L, kesinti anında %25–100 dolu.
+- Depremde yıkılanlar: kentsel %10, kırsal %3. Bunlar hafta boyunca karanlık.
+- Akü sağlığı %50–100, sahaların %15'i LFP.
+- Şebekenin geri gelişi saha başına rastgele: ortanca 72 saat, bir haftayı aşanlar hiç gelmiyor.
+
+**Akü süresi ikizden:** Her sahanın aküsünün kaç saat dayandığı, ikizin kendi simülasyonuyla, Kahramanmaraş istasyonunun 6 Şubat 2023 04:00'ten sonraki 72 saatlik gerçek sıcaklıklarıyla hesaplandı (NOAA ISD). O hafta hava −2,5 ile 7 °C arasındaydı, yani soğutma hiç sorun olmadı. Ortanca akü süresi 3,2 saat.
+
+**Saha modeli ([`disaster.ts`](../src/layers/3-calc/disaster.ts)):** Her 3 dakikada bir, her saha için: şebeke varsa çalışır ve akü dolar; yoksa jeneratörü ve yakıtı varsa jeneratörle; o da yoksa aküyle; akü de biterse karanlık. Jeneratör yakıtı ikizin yakıt formülüyle harcanıyor. Hub'ı karanlık olan saha kendi enerjisi olsa da hizmet veremiyor.
+
+**Ekipler:** Depodan çıkan ekipler ya mobil jeneratör götürüp bağlıyor ya da sabit jeneratöre yakıt taşıyor. Yol mesafesi kuş uçuşunun 1,4 katı, hız 40 km/sa, bağlama 1 saat, yakıt ikmali yarım saat (temsilî). Bir ekip boşa çıkınca nereye gideceğini üç kuraldan biriyle seçiyor:
+- **En yakın:** en yakın ihtiyaç sahibi saha.
+- **İlk kararan:** aküsü ve yakıtı en az süre yetecek saha (çoktan kararmış olanlar dahil).
+- **Abone ağırlıklı:** sahanın taşıdığı abone (kendisi + arkasındakiler) bölü yol ve iş süresi; kararmasına ekibin varışından çok daha uzun süre kalan sahanın önceliği aynı oranda düşüyor.
+
+**Yakıt:** İsteğe bağlı olarak bölgenin yakıt stoku ve günlük gelen yakıt sınırlanıyor; ekipler ancak stokta olanı taşıyabiliyor.
+
+9 test modeli denetliyor: akü bitince saha kararıyor; sabit jeneratör yakıt bitene kadar taşıyor; şebeke gelince kesinti bitiyor; hub düşünce arkasındaki saha da düşüyor; zamanında gelen ekip sahayı kurtarıyor; "ilk kararan" kuralı "en yakın"ı bir örnekte yeniyor; abone ağırlığı ekibi daha kalabalık sahaya yolluyor; yıkılan sahaya gidilmiyor; stokta yakıt yoksa ikmal yapılamıyor.
+
+### Sonuçlar
+
+Ölçü: hafta boyunca hizmet alan abone-saatinin oranı (%100 = kimse hizmetsiz kalmadı).
+
+**Hiç müdahale olmazsa: %49.** Şebekesi erken gelenler ve sabit jeneratörü olanlar dışında bölge birkaç saatte kararıyor.
+
+**Mobil jeneratör sayısı ve ekip sayısı (abone ağırlıklı kural, yakıt sınırsız):**
+
+| Ekip \ Mobil jeneratör | 10 | 30 | 60 | 100 |
+|---|---|---|---|---|
+| 1 | %61 | %71 | %77 | %77 |
+| 2 | %61 | %73 | %82 | %84 |
+| 4 | %62 | %74 | %85 | %88 |
+| 8 | %61 | %74 | %86 | %89 |
+
+**Gönderme kuralı (4 ekip):**
+
+| Mobil jeneratör | En yakın | İlk kararan | Abone ağırlıklı |
+|---|---|---|---|
+| 10 | %56 | %62 | %62 |
+| 30 | %62 | %73 | %74 |
+| 60 | %73 | %84 | %85 |
+| 100 | %84 | %87 | %88 |
+
+**Yakıt kıtlığı (4 ekip, 30 mobil jeneratör):**
+
+| Günlük gelen yakıt | En yakın | İlk kararan | Abone ağırlıklı |
+|---|---|---|---|
+| Sınırsız | %62 | %73 | %74 |
+| 2.000 L | %61 | %73 | %73 |
+| 1.000 L | %58 | %68 | %70 |
+
+**Kesintiden önce yapılabilecekler (4 ekip, abone ağırlıklı):**
+
+| Hazırlık | Yakıt sınırsız | 2.000 L/gün | 1.000 L/gün |
+|---|---|---|---|
+| Bugünkü durum (30 mobil jeneratör) | %74 | %73 | %70 |
+| Kesinti başında yük ayırma | %75 | %74 | %71 |
+| Sabit jeneratör depoları hep dolu | %74 | %73 | %71 |
+| Akü süresi iki katı | %75 | %75 | %72 |
+| 30 jeneratörü önceden en kalabalık sahalara koymak (mobil yok) | %73 | %73 | %72 |
+| Her sahada sabit jeneratör, depo dolu | %91 | %91 | %90 |
+
+**Duyarlılık (4 ekip):** Şebeke 1 günde gelirse %79–81, 7 günde gelirse %35 (en yakın) ile %43–44 (diğerleri). Yollar 20 km/sa'e düşse sonuç neredeyse değişmiyor (10 jeneratörle %56 / %62 / %61), çünkü sahaların çoğu ekip ilk turunu bitirmeden kararıyor.
+
+### Bulgular
+
+1. **Belirleyici olan jeneratör sayısı.** Akü saatlerle, kesinti günlerle ölçülüyor; akünün süresini iki katına çıkarmak bir haftada yalnızca 1 puan getiriyor. 10'dan 60 mobil jeneratöre çıkmak 23 puan getiriyor. Her sahada sabit jeneratör ise %91'e çıkarıyor.
+2. **Ekip, jeneratör kadar olunca önem kazanıyor.** 10–30 jeneratörle 2 ekipten fazlası işe yaramıyor; 60–100 jeneratörle 1 ekip darboğaz oluyor (%77'de kalıyor).
+3. **Gönderme kuralı bedava bir kazanç.** "En yakın sahaya git" en kötü kural. Önce kararacak ya da çok abone taşıyan sahaya gitmek aynı ekip ve jeneratörle 5–11 puan daha fazla hizmet veriyor. Yakıt kıtlaştıkça bu fark açılıyor (1.000 L/gün'de 12 puan) ve şebeke ne kadar geç gelirse o kadar büyüyor.
+4. **Yük ayırma ve dolu depo bir haftada küçük kalıyor.** Yük ayırma 0,5–1 puan getiriyor. Depoların hep dolu tutulması yakıt bolken hiçbir şey değiştirmiyor, yakıt kıtken 1,5 puan getiriyor.
+5. **Jeneratörü önceden sahaya koymak ancak yakıt kıtken kazandırıyor.** Aynı 30 jeneratörü en kalabalık sahalara önceden koymak, yakıt bolken mobil kullanmaktan biraz kötü (%73 ile %74): mobil jeneratör, şebekesi erken gelen ya da yıkılan sahaya gitmek yerine ihtiyacı olana gidiyor. Yakıt kıtken önceden konan dolu depolar öne geçiyor (%72 ile %70).
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Afet planında ilk yatırım jeneratör sayısı (sabit ya da mobil) ve yakıt lojistiği olmalı, akü değil. Ekiplerin gönderilmesi "en yakın" değil, "önce kararacak ve çok abone taşıyan" sahaya göre yapılmalı; bu kural bir listeyle bugünden uygulanabilir.
+- **Gerekçe:** Günlerce süren kesintide akü yalnızca ilk saatleri kurtarıyor. Sınırlı jeneratör ve yakıtla kazanılan her saat, doğru sahaya gidilmesine bağlı.
+- **Risk ve önlemi:** Bölge genel ve parametreler temsilî; gerçek sahaların konumu, abone yükü ve hub bağları ile kalibre edilmeli.
+
+### Sınırlar
+
+- Bölge sentetik; gerçek bir operatörün saha haritası, abone dağılımı ya da iletim bağları değil.
+- Parametreler temsilî: abone sayıları, sabit jeneratör oranları, yıkım oranları, şebeke dönüş dağılımı, yol hızı.
+- Mobil jeneratörler, şebeke gelse de geri alınıp başka sahaya taşınmıyor; bu mobil seçeneği biraz kötü gösterebilir.
+- Ekipler şebekenin hangi sahaya ne zaman geleceğini bilmiyor.
+- Akü, saat cinsinden bir depo olarak modellendi; süresi ikizden ilk 72 saatin sıcaklıklarıyla bir kez hesaplandı. Soğukta akü kapasitesinin düşmesi ikizde yoksa burada da yok.
+- Yol hasarı, trafik, ekiplerin dinlenmesi, yakıtın depoya gelişindeki gecikme ve iletim hatlarının (fiber) kopması modellenmedi.
