@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Öğrenme odaklı telekom saha enerji ikizi: ekipman, saha, hesap, 2D saha ve kavramlar.",
+  "description": "Öğrenme odaklı telekom saha enerji ikizi: ekipman, saha, hesap, 2D ve 3B saha, kavramlar.",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
@@ -11,12 +11,14 @@
     "check": "biome check . && vue-tsc --noEmit && playwright test"
   },
   "dependencies": {
+    "three": "0.174.0",
     "vue": "3.5.46"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.65.1",
     "@types/node": "22.20.7",
+    "@types/three": "0.174.0",
     "@vitejs/plugin-vue": "5.2.4",
     "typescript": "5.7.3",
     "vite": "6.4.6",

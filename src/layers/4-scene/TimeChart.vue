@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { clock, number } from '../../format'
+import { t } from '../../i18n'
 
 // Layer 4 · One quantity of a simulated run over time, with a cursor at the playback minute and labelled reference
 // lines (a limit, a threshold) to read the line against.
@@ -29,7 +30,19 @@ const span = computed(() => Math.max(1, props.minutes.at(-1) ?? 1))
 const x = (m: number) => left + (m / span.value) * (W - left - right)
 const y = (v: number) => bottom - ((Math.min(props.max, Math.max(props.min, v)) - props.min) / (props.max - props.min)) * (bottom - y0)
 const path = computed(() => props.values.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(props.minutes.at(i) ?? 0).toFixed(1)} ${y(v).toFixed(1)}`).join(''))
+/** A run longer than this is marked by its midnights, min. */
+const LONG_RUN_MIN = 4320
+const DAY_MIN = 1440
+const long = computed(() => span.value > LONG_RUN_MIN)
+const tickText = (m: number) => {
+  const at = m + props.startHour * 60
+  return long.value ? t('{n}. gün', { n: Math.round(at / DAY_MIN) + 1 }) : clock(at)
+}
 const ticks = computed(() => {
+  if (long.value) {
+    const first = DAY_MIN - ((props.startHour * 60) % DAY_MIN)
+    return Array.from({ length: Math.floor((span.value - first) / DAY_MIN) + 1 }, (_, i) => first + i * DAY_MIN)
+  }
   const step = span.value > 1440 ? 720 : span.value > 600 ? 120 : 60
   const out: number[] = []
   for (let m = 0; m <= span.value; m += step) out.push(m)
@@ -53,7 +66,7 @@ const current = computed(() => {
       <line v-for="m in ticks" :key="m" :x1="x(m)" :x2="x(m)" :y1="y0" :y2="bottom"/>
       <line :x1="left" :x2="W - right" :y1="bottom" :y2="bottom" class="axis"/>
     </g>
-    <text v-for="m in ticks" :key="`t${m}`" :x="x(m)" :y="bottom + 16" class="tick" :text-anchor="m === ticks.at(-1) && x(m) > W - 60 ? 'end' : 'middle'">{{ clock(m + startHour * 60) }}</text>
+    <text v-for="m in ticks" :key="`t${m}`" :x="x(m)" :y="bottom + 16" class="tick" :text-anchor="m === ticks.at(-1) && x(m) > W - 60 ? 'end' : 'middle'">{{ tickText(m) }}</text>
     <text :x="left - 6" :y="y(max) + 4" class="tick end">{{ number(max, 0) }}</text>
     <text :x="left - 6" :y="y(min) + 4" class="tick end">{{ number(min, 0) }}</text>
     <g v-for="r in refs ?? []" :key="r.label">
