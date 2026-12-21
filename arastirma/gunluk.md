@@ -322,7 +322,7 @@ Adım 16'nın sonuçları tabloydu. Aynı sahayı izleyebilmek için uygulamaya 
 **Sahnede ne görülüyor?**
 - *Şebekesiz, yaz (Kahramanmaraş, 6 kWp):* haftada 44 L yakıt; panelsiz 127 L.
 - *Şebekesiz, kış (Erzurum, 6 kWp):* 87 L; panelsiz 117 L. Panel kışın da işe yarıyor ama kazancı yaza göre çok daha küçük.
-- *12 saatlik kesinti (Antalya, temmuz):* yakıt 20 L'den 13 L'ye iniyor. Ama öğlen jeneratörün yükü %6'ya düşüyor; dizel için önerilen %30'un çok altında. Panel eklenen jeneratörlü sahada kontrolörün öğlen jeneratörü durdurup akü ve güneşle çalışması daha doğru olur (bkz. adım 18).
+- *12 saatlik kesinti (Antalya, temmuz):* yakıt 20 L'den 13 L'ye iniyor. Ama öğlen jeneratörün yükü %5'e düşüyor; dizel için önerilen %30'un çok altında. Panel eklenen jeneratörlü sahada kontrolörün öğlen jeneratörü durdurup akü ve güneşle çalışması daha doğru olur (bkz. adım 18).
 - *Deprem haftası:* hizmet %4'ten %55'e çıkıyor; saha gündüz açılıyor, gece kapanıyor.
 
 **Adım 16'ya iki düzeltme:** "En kötüsü kışın" cümlesi ölçülmemişti; ay ay hesaplandı ve sayılarıyla yazıldı. LFP modüllerinin ısıtıcısı hakkındaki kaynaksız cümle silindi.
@@ -331,20 +331,40 @@ Adım 16'nın sonuçları tabloydu. Aynı sahayı izleyebilmek için uygulamaya 
 
 ## 18. Güneş taşırken jeneratörü dinlendiren kontrol
 
-Adım 17'de görüldü: panel eklenince kesintide öğlen jeneratörün yükü %6'ya düşüyor. Bu adımda jeneratörü o saatlerde durduran kontrol ikize eklendi ve ölçüldü. Ayrıntı ve tablo: [README, "Jeneratörü dinlendiren kontrol"](README.md#jeneratörü-dinlendiren-kontrol).
+Adım 17'de görüldü: panel eklenince kesintide öğlen jeneratörün yükü %5'e düşüyor. Bu adımda jeneratörü o saatlerde durduran kontrol ikize eklendi ve ölçüldü. Ayrıntı ve tablo: [README, "Jeneratörü dinlendiren kontrol"](README.md#jeneratörü-dinlendiren-kontrol).
 
 **Kural:** Akü %90 dolu, güneş DC yükü karşılıyor ve kabin serinse jeneratör durur. Akü %50'ye inince ya da kabin 35 °C'ye çıkınca geri çağrılır.
 
 **Ne bulduk?**
-- Yalnız klimalı kabinde kazanç küçük: bir haftalık kesintide yakıt %6–10 azalıyor. Jeneratör durunca klima da duruyor, kabin ısınıyor ve jeneratör akü boşaldığı için değil klima için geri dönüyor.
-- Kabinde aküden beslenen eşanjör varsa serin havada kazanç 1,5–2,5 katına çıkıyor: Antalya'da şubatta %10 yerine %24.
-- Sıcak haftada (Antalya ve Kahramanmaraş, temmuz) eşanjör yetmiyor, kazanç %7–8'de kalıyor.
+- Yalnız klimalı kabinde kazanç küçük: bir haftalık kesintide yakıt %5–9 azalıyor. Jeneratör durunca klima da duruyor, kabin ısınıyor ve jeneratör akü boşaldığı için değil klima için geri dönüyor.
+- Kabinde aküden beslenen eşanjör varsa serin havada kazanç 1,7–2,7 katına çıkıyor: Antalya'da şubatta %9 yerine %24.
+- Sıcak haftada (Antalya ve Kahramanmaraş, temmuz) eşanjör yetmiyor, kazanç %6'da kalıyor.
 - Yani çalışmanın ilk sorusu burada da geçerli: kesintide soğutmayı kim besliyorsa jeneratörün durup duramayacağını o belirliyor.
 
 **Vaka çalışmasının diliyle:**
 - **Karar:** Panel eklenen jeneratörlü sahada jeneratörü dinlendiren kontrolü DC eşanjörle birlikte kur.
 - **Gerekçe:** Serin havada yakıtı %9–24 azaltıyor. Dizelin verimsiz düşük yükte çalıştığı süreyi de kısaltıyor.
 - **Risk ve önlemi:** Jeneratör daha sık kalkıyor ve her kalkış bir arıza ihtimali. Bu yüzden akünün yarısı yedekte tutuluyor.
+
+## 19. Soğutma seçenekleri: fandan başka ne var?
+
+Adım 18'de sıcak haftada fanın yetmediği görüldü. Bu adımda dört seçenek daha ikize eklendi: 48 V DC klima, ısı depolayan malzeme (PCM), bildirimli kesintiden önce soğutma ve doğrudan dış hava. Tablolar, seçim tablosu ve sınırlar: [README, "Soğutma seçenekleri"](README.md#soğutma-seçenekleri).
+
+**Ne bulduk?**
+- Tek bir en iyi yok; cevap kesintinin süresine ve iklime bağlı.
+- Birkaç saatlik kesintide PCM ve dış hava en az kaybı veriyor: Diyarbakır'da yılda 7,8'den 3,9 ve 4,0'a. DC fan 5,0, DC klima 4,5.
+- Günlerce süren sıcak kesintide yalnız DC klima işe yarıyor: temmuzda haftalık yakıt %26–28 azalıyor, fanla %6.
+- Serin bölgede fandan sonrası az kazandırıyor; sınırı akü koyuyor.
+- Ön soğutma en çok bir saat kadar kazandırıyor. Fan varsa gereksiz.
+
+**Baştaki tahminlerden hangisi tuttu?** Ön soğutmanın "en çok bir saat" kazandıracağı ve DC klimanın jeneratörü geri çağırmayı bitireceği tuttu. Beklenmeyen: PCM kısa kesintide DC klimayı geçti, çünkü aküden elektrik istemiyor.
+
+**Bulunan hata:** Ana klimanın elektriği fazla sayılıyordu. Düzeltildi, etkilenen iki çalışma yeniden koşuldu (adım 16 ve 18'deki sayılar güncel). Servis kaybı sonuçları etkilenmedi.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Soğutmayı sahaya göre seç: serin yerde DC fan, sıcak yerde kısa kesinti için dış hava ya da PCM, uzun kesinti için DC klima.
+- **Gerekçe:** Diyarbakır'da servis kaybı yarıya iniyor; dış hava günlük soğutma elektriğini de %35–70 azaltıyor.
+- **Risk ve önlemi:** Dış havada toz ve nem, PCM'de art arda kesinti. Fiyat hesaba katılmadı; teklif alınmadan karar verilmemeli.
 
 ## Kaynaklar
 

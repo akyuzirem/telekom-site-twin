@@ -31,7 +31,7 @@ const batteryText = computed(() => {
   const k = props.state.batteryKW
   return `%${number(props.state.soc * 100, 0)} · ${k > 0.05 ? t('şarj') : k < -0.05 ? t('deşarj') : t('bekliyor')}`
 })
-const coolerText = computed(() => ({ klima: t('Klima çalışıyor'), esanjor: t('Eşanjör fanları'), yok: t('Kapalı') })[props.state.cooler])
+const coolerText = computed(() => ({ klima: t('Klima çalışıyor'), dcklima: t('48 V klima çalışıyor'), esanjor: t('Eşanjör fanları'), yok: t('Kapalı') })[props.state.cooler])
 const cabinTone = computed(() => (props.state.cabinC > 40 ? 'bad' : props.state.cabinC > 32 ? 'warn' : ''))
 const towerText = computed(() => (!props.state.siteUp ? t('Servis dışı') : props.state.shed ? t('Kısmi yük (LVD-1)') : t('Yayında')))
 const socHeight = computed(() => Math.max(0, Math.min(1, props.state.soc)) * 72)

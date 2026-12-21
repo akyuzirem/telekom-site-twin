@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { duration, number } from '../format'
 import { t } from '../i18n'
 import Icon from '../Icon.vue'
-import { BATTERIES, cloneSite, type PartId, type Site, type TemplateId, templateById } from '../layers/1-equipment'
+import { BATTERIES, cloneSite, OUTAGE_COOLING, type PartId, type Site, type TemplateId, templateById } from '../layers/1-equipment'
 import { WEEKS, weekById } from '../layers/2-site'
 import { type Scenario, type SimResult, sampleAt, simulate } from '../layers/3-calc'
 import { SiteScene, SiteScene3D, TimeChart } from '../layers/4-scene'
@@ -48,6 +48,15 @@ const outageH = ref(story.value.outageH)
 const stopSoc = ref(0.9)
 /** The hybrid control: the generator rests through an outage while the sun carries the load. */
 const rest = ref(false)
+/** The outage was announced: the air conditioner cools the cabin down first. */
+const precool = ref(false)
+type Fresh = 'yok' | 'esanjor' | 'disHava'
+const fans = computed<Fresh>({
+  get: () => (s.value.cooling.type === 'klima' ? 'yok' : s.value.cooling.exchangerWPerK === OUTAGE_COOLING.disHava.exchangerWPerK ? 'disHava' : 'esanjor'),
+  set: (v) => { s.value.cooling = { ...s.value.cooling, type: v === 'yok' ? 'klima' : 'hibrit', ...(v === 'yok' ? {} : OUTAGE_COOLING[v]) } },
+})
+const dcKlima = computed({ get: () => s.value.cooling.dcKlima !== undefined, set: (on) => { s.value.cooling.dcKlima = on ? { ...OUTAGE_COOLING.dcKlima } : undefined } })
+const pcm = computed({ get: () => s.value.cooling.pcm !== undefined, set: (on) => { s.value.cooling.pcm = on ? { ...OUTAGE_COOLING.pcm } : undefined } })
 /** Battery level that brings a resting generator back: half is kept in case it fails to start. */
 const REST_RECALL_SOC = 0.5
 
@@ -64,6 +73,7 @@ function tell(next: Story) {
   outageH.value = next.outageH
   stopSoc.value = 0.9
   rest.value = false
+  precool.value = false
   minute.value = OPEN_MIN
 }
 
@@ -74,6 +84,7 @@ const controlled = computed(() => rest.value && s.value.gridConnected && s.value
 const run = (site: Site, control = controlled.value) => simulate(site, {
   hours: WEEK_H, startHour: week.value.startHour, outsideByHour: week.value.airC, sunByHour: week.value.sun, pvPerKWpByHour: week.value.pvPerKWp,
   outage: outage.value, genStopSoc: stopSoc.value, startSoc: s.value.gridConnected ? 1 : 0.85, shedOn: story.value.shedOn, stepS: 60,
+  ...(precool.value && outageH.value === 12 ? { precool: OUTAGE_COOLING.precool } : {}),
   ...(control ? { genControl: 'sun' as const, genStartSoc: REST_RECALL_SOC } : {}),
 })
 const result = computed(() => run(JSON.parse(JSON.stringify(s.value))))
@@ -211,7 +222,12 @@ const pct = (v: number) => number(v * 100, 0)
           <label class="check"><input v-model="rest" type="checkbox" :disabled="s.pvKWp === 0 || !outage">{{ t('Güneş taşırken jeneratörü dinlendir') }}</label>
           <p class="note">{{ t('Akü %90 dolu, güneş yükü karşılıyor ve kabin serinse jeneratör durur. Akü %50\'ye inince ya da kabin 35 °C olunca geri çağrılır.') }}</p>
         </template>
-        <label v-if="s.cooling.type !== 'esanjor'" class="check"><input v-model="s.cooling.type" type="checkbox" true-value="hibrit" false-value="klima">{{ t('Klimaya ek DC eşanjör') }}</label>
+        <template v-if="s.cooling.type !== 'esanjor'">
+          <label>{{ t('Klimaya ek DC fan') }}<select v-model="fans"><option value="yok">{{ t('Yok') }}</option><option value="esanjor">{{ t('Isı eşanjörü') }}</option><option value="disHava">{{ t('Doğrudan dış hava (filtreli)') }}</option></select></label>
+          <label class="check"><input v-model="dcKlima" type="checkbox">{{ t('48 V DC klima') }}</label>
+          <label class="check"><input v-model="pcm" type="checkbox">{{ t('Isı depolayan malzeme (50 kg, 30 °C)') }}</label>
+          <label class="check"><input v-model="precool" type="checkbox" :disabled="outageH !== 12">{{ t('Bildirimli kesinti: önce kabini 18 °C\'ye soğut') }}</label>
+        </template>
       </fieldset>
       <p class="note">{{ t('Işınım ve sıcaklık: PVGIS (© Avrupa Birliği), 2023, saatlik. Saha temsilidir; kar ve gölge hesapta yok.') }}</p>
     </form>
@@ -222,7 +238,7 @@ const pct = (v: number) => number(v * 100, 0)
         :start-hour="week.startHour" :cursor="minute" :bands="outageBand"/>
       <TimeChart v-if="s.generator.installed" :title="t('Jeneratör yükü')" :minutes="minutes" :values="result.samples.map((x) => x.genLoadShare * 100)" :min="0" :max="100" unit="%" color="var(--flow-gen)"
         :start-hour="week.startHour" :cursor="minute" :bands="outageBand" :refs="[{ value: 30, label: t('%30 altı: wet stacking') }]"/>
-      <TimeChart v-else :title="t('Kabin sıcaklığı')" :minutes="minutes" :values="result.samples.map((x) => x.cabinC)" :min="-20" :max="50" unit="°C" color="var(--danger)"
+      <TimeChart v-if="s.gridConnected || !s.generator.installed" :title="t('Kabin sıcaklığı')" :minutes="minutes" :values="result.samples.map((x) => x.cabinC)" :min="-20" :max="50" unit="°C" color="var(--danger)"
         :start-hour="week.startHour" :cursor="minute" :bands="outageBand"/>
     </div>
   </div>

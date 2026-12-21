@@ -77,3 +77,16 @@ export const COOLING: Record<CoolingType, { name: string; note: string }> = {
   esanjor: { name: 'Yalnız ısı eşanjörü', note: 'Dolaylı free cooling; kabin temiz kalır, ama asla dış sıcaklığın altına inemez.' },
   hibrit: { name: 'Eşanjör + klima', note: 'Dışarısı yeterince soğuksa eşanjör, değilse klima çalışır.' },
 }
+
+/** Ways to cool a cabin through an outage (representative figures).
+ *  `esanjor`: DC fans on a heat exchanger. `disHava`: filtered outside air; 1000 m³/h carries about 300 W/K, 100 W covers
+ *  a fan with a part-clogged filter. `dcKlima`: a 48 V inverter unit; units of this class are sold near 1.85 kW with a COP
+ *  of 3, and it lets the cabin warm to 35 °C first, 5 K under the equipment's normal limit. `pcm`: a salt hydrate or
+ *  paraffin; published materials hold about 170–245 kJ/kg. `precool`: the main unit, ahead of an announced outage. */
+export const OUTAGE_COOLING = {
+  esanjor: { exchangerWPerK: 80, fanKW: 0.15 },
+  disHava: { exchangerWPerK: 300, fanKW: 0.1 },
+  dcKlima: { kW: 1.85, cop: 3, setpointC: 35 },
+  pcm: { kg: 50, meltC: 30, latentKJPerKg: 190, wPerK: 200 },
+  precool: { leadMin: 180, setpointC: 18 },
+}

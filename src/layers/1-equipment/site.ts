@@ -13,7 +13,14 @@ export type Site = {
   battery: { chemistry: Chemistry; ahPerString: number; strings: number; soh: number }
   rectifier: { modules: number }
   generator: { installed: boolean; kva: number }
-  cooling: { type: CoolingType; klimaKW: number; cop: number; exchangerWPerK: number; fanKW: number; setpointC: number }
+  cooling: { type: CoolingType; klimaKW: number; cop: number; exchangerWPerK: number; fanKW: number; setpointC: number
+    /** A 48 V inverter air conditioner on the DC bus: it takes over when the site has no AC and modulates to hold the
+     * cabin at its own, higher setpoint. */
+    dcKlima?: { kW: number; cop: number; setpointC: number }
+    /** Phase change material in the cabin: it melts at `meltC` as the cabin warms and freezes again once it is cooler.
+     * `wPerK` is the heat path between it and the cabin air. */
+    pcm?: { kg: number; meltC: number; latentKJPerKg: number; wPerK: number }
+  }
   /** Heat the sun puts into the cabin at midday, W. */
   solarGainW: number
   /** Photovoltaic array on the site, kWp (0 = none). */

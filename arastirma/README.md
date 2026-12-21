@@ -615,7 +615,7 @@ Panelsiz sahanın 6.630 L'si yılda yaklaşık 570 bin TL; 12 kWp, 57,6 kWh ve %
 
 **Jeneratörsüz, yalnız güneş ve akü (yılın hizmette geçen payı):** 12 kWp ve 57,6 kWh ile Antalya %94, Kahramanmaraş %92, Erzurum %81. 6 kWp ve 19,2 kWh ile %46–57.
 
-**Şebekeye bağlı kırsal saha (3 kW):** yıllık şebeke enerjisi 33,0 MWh. 3 kWp panel bunu 5,0–5,6 MWh (%15–17), 6 kWp 8,0–9,0 MWh (%24–27) azaltıyor. Bölgenin kesintilerinde jeneratör yılda yaklaşık 65 saat çalışıyor, 107–111 L yakıyor; panel bunu %9–16 azaltıyor.
+**Şebekeye bağlı kırsal saha (3 kW):** yıllık şebeke enerjisi 30,5–31,3 MWh. 3 kWp panel bunu 5,0–5,6 MWh (%16–18), 6 kWp 8,0–9,0 MWh (%26–29) azaltıyor. Bölgenin kesintilerinde jeneratör yılda yaklaşık 65 saat çalışıyor, 103–106 L yakıyor; panel bunu %9–16 azaltıyor.
 
 **Şebeke ve jeneratör olmadan bir hafta (kırsal saha, yük kesinti başında ayrılıyor; sahanın hizmette geçen payı):**
 
@@ -651,22 +651,105 @@ Panel eklenince kesintide jeneratör öğlen neredeyse boşta dönüyor. Burada 
 
 | Yer, ay | Klima: yakıt | kalkış | %30 altı yükte | Klima + DC eşanjör: yakıt | kalkış | %30 altı yükte |
 |---|---|---|---|---|---|---|
-| Antalya, şubat | 236 → 212 L (−%10) | 22 | 62 → 33 sa | 215 → 163 L (−%24) | 8 | 167 → 74 sa |
-| Antalya, temmuz | 226 → 211 L (−%7) | 22 | 91 → 72 sa | 226 → 211 L (−%7) | 22 | 91 → 72 sa |
-| Kahramanmaraş, şubat | 240 → 220 L (−%9) | 17 | 66 → 42 sa | 217 → 177 L (−%19) | 7 | 168 → 91 sa |
-| Kahramanmaraş, temmuz | 225 → 206 L (−%8) | 26 | 98 → 74 sa | 225 → 208 L (−%8) | 22 | 98 → 78 sa |
-| Erzurum, şubat | 255 → 240 L (−%6) | 10 | 60 → 41 sa | 230 → 209 L (−%9) | 4 | 168 → 128 sa |
-| Erzurum, temmuz | 225 → 204 L (−%9) | 24 | 91 → 66 sa | 221 → 180 L (−%19) | 16 | 113 → 67 sa |
+| Antalya, şubat | 224 → 205 L (−%9) | 22 | 168 → 139 sa | 214 → 163 L (−%24) | 8 | 168 → 74 sa |
+| Antalya, temmuz | 222 → 209 L (−%6) | 22 | 95 → 76 sa | 222 → 209 L (−%6) | 22 | 95 → 76 sa |
+| Kahramanmaraş, şubat | 227 → 210 L (−%7) | 17 | 168 → 144 sa | 217 → 177 L (−%19) | 7 | 168 → 91 sa |
+| Kahramanmaraş, temmuz | 219 → 204 L (−%7) | 26 | 130 → 104 sa | 219 → 205 L (−%6) | 22 | 130 → 110 sa |
+| Erzurum, şubat | 238 → 226 L (−%5) | 10 | 168 → 147 sa | 230 → 209 L (−%9) | 4 | 168 → 128 sa |
+| Erzurum, temmuz | 216 → 199 L (−%8) | 24 | 168 → 143 sa | 214 → 176 L (−%17) | 16 | 168 → 113 sa |
 
 Bütün koşularda saha hiç düşmedi ve kabin en çok 35,3 °C oldu.
 
-1. **Yalnız klimalı kabinde kazanç küçük (%6–10).** Klima yalnız AC ile çalışıyor; jeneratör durunca o da duruyor. Jeneratör aküyü boşaltmadan, klima için geri dönüyor. Aküyü iki katına çıkarmak bu yüzden hiçbir şey değiştirmiyor.
-2. **DC eşanjör serin havada kazancı 1,5–2,5 katına çıkarıyor.** Kabini aküden beslenen fan soğutunca jeneratör gece aküye kadar dinlenebiliyor. Bu durumda büyük akü de işe yarıyor: Antalya, şubat, 4 dizide yakıt 215 → 150 L (−%30).
-3. **Sıcak haftada eşanjör yetmiyor.** Antalya ve Kahramanmaraş'ta temmuzda kazanç %7–8'de kalıyor; dışarısı zaten sıcak, kompresör gerekiyor.
-4. **Sıradan bir yılda etkisi az.** Bölgenin yıllık kesintileriyle (Antalya 20, Erzurum 21 kesinti) tasarruf yılda 7–9 L, bugünkü fiyatla 800 TL'nin altında. Kontrol, günlerce süren kesinti için anlamlı.
+1. **Yalnız klimalı kabinde kazanç küçük (%5–9).** Klima yalnız AC ile çalışıyor; jeneratör durunca o da duruyor. Jeneratör aküyü boşaltmadan, klima için geri dönüyor. Aküyü iki katına çıkarmak bu yüzden hiçbir şey değiştirmiyor.
+2. **DC eşanjör serin havada kazancı 1,7–2,7 katına çıkarıyor.** Kabini aküden beslenen fan soğutunca jeneratör gece aküye kadar dinlenebiliyor. Bu durumda büyük akü de işe yarıyor: Antalya, şubat, 4 dizide yakıt 214 → 150 L (−%30).
+3. **Sıcak haftada eşanjör yetmiyor.** Antalya ve Kahramanmaraş'ta temmuzda kazanç %6'da kalıyor; dışarısı zaten sıcak, kompresör gerekiyor.
+4. **Sıradan bir yılda etkisi az.** Bölgenin yıllık kesintileriyle (Antalya 20, Erzurum 21 kesinti) tasarruf yılda 6–8 L, bugünkü fiyatla 800 TL'nin altında. Kontrol, günlerce süren kesinti için anlamlı.
 5. **Düşük yükün bir nedeni de jeneratörün boyutu.** 15 kVA jeneratör, serin havada panel olmadan da çoğu saat %30'un altında kalıyor (Kahramanmaraş, şubat, DC eşanjörlü: 168 saatin hepsi).
 
-**Sınırlar:** Kalkışların aşınması ve kalkışta arıza ihtimali modelde yok; kalkış sayısı bu yüzden ayrıca veriliyor. Kural hava tahmini kullanmıyor. Güneşin doğrudan bir DC klimayı beslemesi denenmedi.
+**Sınırlar:** Kalkışların aşınması ve kalkışta arıza ihtimali modelde yok; kalkış sayısı bu yüzden ayrıca veriliyor. Kural hava tahmini kullanmıyor. DC klimayla sonuç aşağıda, "Soğutma seçenekleri" bölümünde.
+
+### Soğutma seçenekleri
+
+Kesintide klima duruyor ve sıcak bölgede saha çoğu zaman aküden önce ısıdan kapanıyor. DC fan bunu azaltıyor ama tamamen çözmüyor. Burada dört seçenek daha aynı ikizde denendi: 48 V DC klima, ısı depolayan malzeme (PCM), bildirimli kesintiden önce kabini soğutmak (ön soğutma) ve doğrudan dış hava. [`sogutma.ts`](sogutma.ts), çıktı [`sonuc/sogutma.json`](sonuc/sogutma.json).
+
+**Seçilen değerler (temsilî):**
+
+| Seçenek | Değer | Dayanak |
+|---|---|---|
+| DC fan (eşanjör) | 80 W/K, 150 W | Önceki adımlardaki değer |
+| Doğrudan dış hava | 300 W/K (yaklaşık 1000 m³/h), 100 W | [Filtreli bir 48 V telekom ünitesi](https://danthermgroup.com/products/dantherm-flexibox/print): 2590 m³/h'te 400 W, yarı hızda 71 W |
+| DC klima | 1,85 kW, COP 3, kabin 35 °C olunca devreye girer | [48 V telekom kliması](https://www.deltaww.com/en-US/products/cooling-telecom-power-systems/TCAC-1850-Series): 1850 W, COP ≥ 3 |
+| PCM | 50 kg, 30 °C'de erir, 190 kJ/kg, ısı yolu 200 W/K | Yayımlanan malzemeler yaklaşık 170–245 kJ/kg |
+| Ön soğutma | Kesintiden 3 saat önce klima ayarı 18 °C | Bu çalışmanın seçimi |
+
+Ürün değerleri arama sonuçlarındaki özetlerden alındı; veri sayfaları tek tek açılıp doğrulanmadı.
+
+**Jeneratörsüz kırsal saha, yılda servis kaybı (2 × 200 Ah VRLA, yük LVD'de ayrılıyor):**
+
+| Seçenek | Antalya | Diyarbakır | Ankara | Erzurum | Temmuz ortanca dayanım (Antalya) |
+|---|---|---|---|---|---|
+| Yalnız klima (bugün) | 3,8 | 7,8 | 1,4 | 3,4 | 2,5 sa |
+| Ön soğutma | 3,4 | 6,9 | 1,3 | 3,1 | 3,3 sa (yalnız bildirimli) |
+| DC fan (eşanjör) | 2,2 | 5,0 | 0,9 | 2,6 | 4,2 sa |
+| DC klima | 2,2 | 4,5 | 0,9 | 2,7 | 4,0 sa |
+| Doğrudan dış hava | 2,0 | 4,0 | 0,8 | 2,5 | 4,3 sa |
+| PCM (50 kg) | 1,9 | 3,9 | 0,8 | 2,4 | 4,4 sa |
+| DC fan + DC klima | 2,2 | 4,4 | 0,9 | 2,6 | 3,9 sa |
+| DC fan + PCM | 2,1 | 4,2 | 0,9 | 2,6 | 4,2 sa |
+| DC fan + ön soğutma | 2,2 | 4,9 | 0,9 | 2,6 | 4,2 sa |
+
+LFP akü ve yükün kesinti başında ayrılmasıyla sıralama benzer: Diyarbakır'da bugün 3,5; DC fan 1,8; DC klima ve PCM 1,4; dış hava 1,3.
+
+**Bir haftalık kesinti; 6 kWp panel, 2 dizi LFP, jeneratör güneşte dinleniyor. Yakıt (litre) ve jeneratör kalkışı:**
+
+| Yer, ay | Yalnız klima | DC fan | Dış hava | DC klima | PCM |
+|---|---|---|---|---|---|
+| Antalya, temmuz | 209 (22) | 209 (22) | 209 (22) | 164 (8) | 210 (16) |
+| Kahramanmaraş, temmuz | 204 (26) | 205 (22) | 201 (22) | 157 (8) | 204 (19) |
+| Erzurum, temmuz | 199 (24) | 176 (16) | 144 (8) | 156 (8) | 193 (22) |
+| Antalya, şubat | 205 (22) | 163 (8) | 160 (8) | 171 (8) | 197 (16) |
+| Kahramanmaraş, şubat | 210 (17) | 177 (7) | 172 (7) | 184 (7) | 202 (12) |
+| Erzurum, şubat | 226 (10) | 209 (4) | 206 (4) | 216 (4) | 223 (6) |
+
+**Kesintisiz bir yılda soğutmanın elektriği (kWh):**
+
+| | Antalya | Diyarbakır | Ankara | Erzurum |
+|---|---|---|---|---|
+| Yalnız klima | 4.360 | 4.138 | 3.990 | 3.540 |
+| Klima + DC fan (eşanjör) | 4.204 (−%4) | 3.436 (−%17) | 3.279 (−%18) | 2.399 (−%32) |
+| Klima + dış hava | 2.837 (−%35) | 2.324 (−%44) | 1.903 (−%52) | 1.061 (−%70) |
+
+**Bulgular:**
+
+1. **Birkaç saatlik kesintide en az servis kaybı PCM'de, hemen ardından dış havada.** İkisi de Diyarbakır'da kaybı yarıya indiriyor. PCM aküden hiç elektrik istemiyor; ısıyı erirken yutuyor.
+2. **DC klima ısıdan kapanmayı bitiriyor ama aküyü yiyor.** Antalya'da DC fanla aynı sonuca geliyor; yalnız Diyarbakır gibi dışarının çok sıcak olduğu yerde fanı geçiyor (5,0 → 4,5).
+3. **Uzun kesintide ve sıcakta tek işe yarayan DC klima.** Temmuzda Antalya ve Kahramanmaraş'ta haftalık yakıt kontrolsüz sahaya göre %26–28 azalıyor; fanla %6. Jeneratör artık klima için geri dönmüyor. Dört dizi aküyle %32–34.
+4. **PCM uzun kesintide yardım etmiyor.** Bir kez eriyor, sonra donması için serinlik gerekiyor.
+5. **Ön soğutma tek başına zayıf.** Antalya'da temmuzda yaklaşık 50 dakika kazandırıyor, yıllık kaybı %7–12 azaltıyor. Fanla birlikte katkısı neredeyse yok. Ek ekipman istemediği için fansız sahada bir ara çözüm.
+6. **Serin bölgede hangisinin seçildiği az fark ettiriyor.** Ankara ve Erzurum'da fandan sonra sınırı akü koyuyor. Orada sıradaki yatırım soğutma değil, akü ya da yükü erken ayırmak.
+7. **Dış hava her gün de kazandırıyor.** Soğutma elektriğini %35–70 azaltıyor; eşanjör %4–32.
+
+**Soğutma seçim tablosu:**
+
+| Sahanın durumu | Seçim | Neden |
+|---|---|---|
+| Serin ya da ılıman bölge | DC fan; hava temizse doğrudan dış hava | Sınırı artık akü koyuyor, daha pahalı soğutma kazandırmıyor |
+| Sıcak ve kuru bölge, kesinti birkaç saat | Doğrudan dış hava; toz ya da bakım sorunsa PCM | Kaybı yarıya indiriyorlar |
+| Sıcak ve nemli ya da tuzlu hava (kıyı) | PCM ya da DC fan (eşanjör) | Kabine dış hava girmiyor |
+| Sıcak bölge, uzun kesinti, panel ve jeneratör var | DC klima | Jeneratörün klima için çalışmasını bitiriyor |
+| Hiç yatırım yapılamıyorsa | Bildirimli kesintide ön soğutma | Yalnız ayar değişikliği |
+
+Hava temizliği, toz ve nem satırları hesaptan değil, genel mühendislik bilgisinden geliyor.
+
+**Değerler ne kadar önemli? (Diyarbakır, VRLA, yılda kayıp):** DC klima ayarı 28 / 32 / 35 / 38 °C → 4,9 / 4,6 / 4,5 / 4,3; COP 2 → 4,8. PCM 25 / 50 / 100 kg → 4,8 / 3,9 / 3,8. Dış hava 150 / 300 W/K → 4,4 / 4,0. Ön soğutma 22 / 18 / 14 °C → 7,3 / 6,9 / 6,7. PCM'de 25 kg yetmiyor, 50 kg'dan sonrası az kazandırıyor.
+
+**Sınırlar:**
+- Her kesintide PCM'in tamamen donmuş olduğu varsayıldı. Klima kabini 25 °C'de tutarken yeniden donması yaklaşık 3 saat sürüyor; art arda gelen kesintide yararı azalır. PCM'in yıllar içinde kapasite kaybetmesi yok.
+- Dış havada toz, nem, tuz ve filtre değişimi modelde yok; yalnız fan gücünde pay bırakıldı. Ön soğutmada kabinde terleme riski hesaplanmadı.
+- DC klimanın COP'si sabit; gerçekte dışarısı ısındıkça düşer.
+- Hiçbir seçeneğin satın alma ve montaj fiyatı yok. Tablo teknik bir sıralama, maliyet sıralaması değil.
+
+**Düzeltilen hata: klimanın elektriği.** İkiz, ana klimanın elektriğini attığı ısıya göre değil, kabindeki ısıya sabit bir pay ekleyerek hesaplıyordu. Duvardan kaybedilen ısı düşülmediği için klima fazla yakıyor görünüyordu. Bu adımda yazılan bir testle ortaya çıktı ve düzeltildi. Hibrit saha ve jeneratör çalışmaları yeniden koşuldu: haftalık yakıt en çok %7, panelsiz şebekeli sahanın yıllık enerjisi %5–8 azaldı. Servis kaybı, dayanım ve şebekesiz sahanın sayıları değişmedi. Bulguların yönü aynı.
 
 ### Sınırlar
 
