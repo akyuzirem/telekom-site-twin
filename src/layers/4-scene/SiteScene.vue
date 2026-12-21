@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { number } from '../../format'
 import { t } from '../../i18n'
 import type { PartId, Site } from '../1-equipment'
+import { type CableId, FLOW_COLORS, flows, pvUsedKW } from './flows'
 import type { SceneInput } from './state'
 
 // Layer 4 · The site drawn flat, part by part, with the energy moving along its cables. Each cable carries the colour
@@ -10,28 +11,14 @@ import type { SceneInput } from './state'
 const props = defineProps<{ site: Site; state: SceneInput; selected?: PartId | null; animate?: boolean }>()
 const emit = defineEmits<{ select: [part: PartId] }>()
 
-const COLORS = { grid: 'var(--flow-grid)', gen: 'var(--flow-gen)', battery: 'var(--flow-battery)', pv: 'var(--flow-pv)' }
+const COLORS = FLOW_COLORS
 const acSource = computed(() => (props.state.source === 'grid' || props.state.source === 'gen' ? props.state.source : null))
-const acColor = computed(() => (acSource.value ? COLORS[acSource.value] : COLORS.battery))
-const busColor = computed(() => (acSource.value ? COLORS[acSource.value] : props.state.pvKW > props.state.batteryKW * -1 && props.state.pvKW > 0.05 ? COLORS.pv : COLORS.battery))
 
-type Cable = { id: string; d: string; on: boolean; color: string }
-const cables = computed<Cable[]>(() => {
-  const s = props.state
-  const list: Cable[] = [
-    { id: 'grid-ats', d: 'M100 200H180', on: s.gridOn && s.source === 'grid', color: COLORS.grid },
-    { id: 'gen-ats', d: 'M146 384V232H180', on: s.gen === 'running', color: COLORS.gen },
-    { id: 'ats-rect', d: 'M240 200H332', on: acSource.value !== null, color: acColor.value },
-    { id: 'ats-klima', d: 'M290 200V384', on: acSource.value !== null && s.cooler === 'klima', color: acColor.value },
-    { id: 'rect-dc', d: 'M408 200H455', on: acSource.value !== null, color: acColor.value },
-    { id: 'dc-cab', d: 'M455 200H503', on: s.siteUp, color: busColor.value },
-    { id: 'cab-tower', d: 'M587 200H666', on: s.siteUp, color: busColor.value },
-    { id: 'charge', d: 'M455 200V354', on: s.batteryKW > 0.05, color: acSource.value ? acColor.value : COLORS.pv },
-    { id: 'discharge', d: 'M455 354V200', on: s.batteryKW < -0.05, color: COLORS.battery },
-  ]
-  if (props.site.pvKWp > 0) list.push({ id: 'pv-dc', d: 'M640 354V330H485V200', on: s.pvKW > 0.05, color: COLORS.pv })
-  return list
-})
+const PATHS: Record<CableId, string> = {
+  'grid-ats': 'M100 200H180', 'gen-ats': 'M146 384V232H180', 'ats-rect': 'M240 200H332', 'ats-klima': 'M290 200V384', 'rect-dc': 'M408 200H455',
+  'dc-cab': 'M455 200H503', 'cab-tower': 'M587 200H666', charge: 'M455 200V354', discharge: 'M455 354V200', 'pv-dc': 'M640 354V330H485V200',
+}
+const cables = computed(() => flows(props.site, props.state).map((f) => ({ id: f.id, d: PATHS[f.id], on: f.on, color: COLORS[f.source] })))
 
 const hasGen = computed(() => props.site.generator.installed)
 const genText = computed(() => {
@@ -182,7 +169,7 @@ function pick(event: Event) {
       <line x1="640" y1="430" x2="640" y2="440" class="leg"/>
       <g v-if="state.pvKW > 0.05" class="sun"><circle cx="700" cy="350" r="8"/></g>
       <text x="640" y="462" class="name">{{ t('Güneş paneli') }}</text>
-      <text x="640" y="480" class="sub">{{ t('{kw} kW üretim', { kw: number(state.pvKW, 1) }) }}</text>
+      <text x="640" y="480" class="sub">{{ t('{kw} kW üretim', { kw: number(pvUsedKW(state), 1) }) }}</text>
     </g>
   </svg>
 </template>

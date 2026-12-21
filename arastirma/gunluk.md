@@ -310,6 +310,25 @@ Afet çalışması "asıl sorun yakıt" demişti. Bu adımda aynı soruya enerji
 - **Gerekçe:** Panel ve kontrol ayarı birlikte yakıtı ve jeneratör saatini yarıdan fazla azaltıyor. Afette sahayı gündüzleri ayakta tutuyor.
 - **Risk ve önlemi:** Panel ve akü maliyeti hesaplanmadı; kar ve gölge yok. Geri ödeme için güncel fiyatlar ve sahada bir pilot gerekiyor.
 
+## 17. Hibrit saha üç boyutlu
+
+Adım 16'nın sonuçları tabloydu. Aynı sahayı izleyebilmek için uygulamaya **3B hibrit saha** sayfası eklendi.
+
+**Ne yaptık?**
+- Kule, içi görünen kabin, güneş panelleri, jeneratör ve şebeke direği tek bir 3B sahada. Panel yüzeyi ve modül ölçüsü ges-twin'den, fan kanadı bess-twin'den.
+- Sahne simülasyonun kendi çıktısını oynatıyor; ayrı bir canlandırma yok. Hangi kablodan hangi kaynağın kaç kW akıttığı tek yerde hesaplanıyor, 2D ve 3B çizim onu kullanıyor.
+- Hava verisi adım 16'daki PVGIS serisinden kesilmiş altı hafta. Test, deprem haftasının sahnede de çalışmadaki sonucu (%55 hizmet) verdiğini denetliyor.
+
+**Sahnede ne görülüyor?**
+- *Şebekesiz, yaz (Kahramanmaraş, 6 kWp):* haftada 44 L yakıt; panelsiz 127 L.
+- *Şebekesiz, kış (Erzurum, 6 kWp):* 87 L; panelsiz 117 L. Panel kışın da işe yarıyor ama kazancı yaza göre çok daha küçük.
+- *12 saatlik kesinti (Antalya, temmuz):* yakıt 20 L'den 13 L'ye iniyor. Ama öğlen jeneratörün yükü %6'ya düşüyor; dizel için önerilen %30'un çok altında. Panel eklenen jeneratörlü sahada kontrolörün öğlen jeneratörü durdurup akü ve güneşle çalışması daha doğru olur; ikizin şebekeli sahasında bu kontrol yok.
+- *Deprem haftası:* hizmet %4'ten %55'e çıkıyor; saha gündüz açılıyor, gece kapanıyor.
+
+**Adım 16'ya iki düzeltme:** "En kötüsü kışın" cümlesi ölçülmemişti; ay ay hesaplandı ve sayılarıyla yazıldı. LFP modüllerinin ısıtıcısı hakkındaki kaynaksız cümle silindi.
+
+**Sınırlar:** Ölçüler ve yerleşim temsilî. Kablolar görünsün diye yerin üstünden gidiyor. Güneşin yeri basit formülle hesaplanıyor (zaman denklemi yok, en çok çeyrek saat fark). Kar ve gölge yok.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
