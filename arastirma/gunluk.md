@@ -224,7 +224,7 @@ Modeldeki birçok değer ölçülmedi, seçildi. Bir bilimsel çalışmanın ver
 - *Veri merkezi:* Kalibrasyonla bulunan değerler ve salon ölçüleri ±%30 değiştirildi.
 
 **Ne bulduk?**
-- DC fan + erken yük ayırma 200 örneğin hepsinde riski azaltıyor (en kötü örnekte %7), ama ne kadar azalttığı varsayımlara bağlı: örneklerin ortadaki %90'ında %12 ile %73 arası. Sıcak bölgede ortanca %47. "Yarıya indirir" yerine "üçte bir ile üçte iki arasında azaltır" demek daha dürüst.
+- DC fan + erken yük ayırma 200 örneğin hepsinde riski azaltıyor (en kötü örnekte %7), ama ne kadar azalttığı varsayımlara bağlı: örneklerin ortadaki %90'ında %14 ile %73 arası. Sıcak bölgede ortanca %47. "Yarıya indirir" yerine "üçte bir ile üçte iki arasında azaltır" demek daha dürüst.
 - Önlemin sonucu kabinin bilinmeyen ısıl özelliklerine neredeyse bağlı değil (0,21–0,23), çünkü fan çalışınca sahayı akü düşürüyor. Bu iyi haber: önlemin değeri ölçülebilen değerlere (DC yük, akü sağlığı) bağlı.
 - "LFP işe yaramaz" sonucu yalnız kabinin hızlı ısındığı durumda doğru. Ağır ya da iyi soğuyan bir kabinde, özellikle soğuk iklimde, sahayı yine akü düşürüyor ve LFP işe yarıyor. Sonucu bu koşulla birlikte söylemek gerek.
 - Veri merkezi sonucu 200 örneğin hepsinde tutuyor. İlk saniyeleri havanın ısı sığası belirliyor, kalibrasyon değerleri değil.
