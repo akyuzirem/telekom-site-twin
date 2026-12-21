@@ -46,7 +46,7 @@ const setCooling = (type: CoolingType) => {
           <button type="button" :aria-pressed="s.battery.chemistry === 'lfp'" @click="store.site.battery.chemistry = 'lfp'">LFP</button>
         </fieldset>
         <label><span>{{ t('Dizi kapasitesi') }}<output>{{ s.battery.ahPerString }} Ah</output></span><input v-model.number="store.site.battery.ahPerString" type="range" min="50" max="400" step="50"></label>
-        <label><span>{{ t('Paralel dizi') }}<output>{{ s.battery.strings }}</output></span><input v-model.number="store.site.battery.strings" type="range" min="1" max="4"></label>
+        <label><span>{{ t('Paralel dizi') }}<output>{{ s.battery.strings }}</output></span><input v-model.number="store.site.battery.strings" type="range" min="1" max="6"></label>
         <label><span>{{ t('Sağlık (SoH)') }}<output>%{{ pct(s.battery.soh) }}</output></span><input v-model.number="store.site.battery.soh" type="range" min="0.1" max="1" step="0.05"></label>
       </fieldset>
       <fieldset>
@@ -67,7 +67,7 @@ const setCooling = (type: CoolingType) => {
         <legend>{{ t('Jeneratör ve güneş') }}</legend>
         <label class="check"><input v-model="store.site.generator.installed" type="checkbox">{{ t('Jeneratör var') }}</label>
         <label v-if="s.generator.installed">{{ t('Jeneratör gücü') }}<select v-model.number="store.site.generator.kva"><option v-for="k in GENERATOR_SIZES" :key="k" :value="k">{{ k }} kVA</option></select></label>
-        <label><span>{{ t('Güneş paneli') }}<output>{{ number(s.pvKWp, 1) }} kWp</output></span><input v-model.number="store.site.pvKWp" type="range" min="0" max="6" step="0.5"></label>
+        <label><span>{{ t('Güneş paneli') }}<output>{{ number(s.pvKWp, 1) }} kWp</output></span><input v-model.number="store.site.pvKWp" type="range" min="0" max="12" step="0.5"></label>
       </fieldset>
     </form>
     <div class="stack">

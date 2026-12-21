@@ -6,7 +6,7 @@ import { load, save } from './storage'
 
 // The app's shared state: the chosen site and the conditions around it. Every page reads from here, so a change made
 // in the simulation shows up in the explore page and in the outage run.
-export type Page = 'kesif' | 'simulasyon' | 'kesinti' | 'kavramlar'
+export type Page = 'kesif' | 'simulasyon' | 'kesinti' | 'hibrit' | 'kavramlar'
 type Saved = { templateId: TemplateId; site: Site; climateId: ClimateId; gridId: GridId; month: number; hour: number }
 
 const DEFAULT_GRID: Record<TemplateId, GridId> = { sehir: 'saglam', kirsal: 'zayif', sebekesiz: 'zayif' }
