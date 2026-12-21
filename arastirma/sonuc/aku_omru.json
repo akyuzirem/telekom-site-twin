@@ -353,7 +353,7 @@
         "lfpLifeY": 15,
         "lfpArrheniusY": 127.9,
         "outageVrla": {
-          "announcedLossPct": 31,
+          "announcedLossPct": 30,
           "julyHeatFirstPct": 0
         },
         "outageLfp": {
@@ -373,7 +373,7 @@
         "lfpLifeY": 15,
         "lfpArrheniusY": 78.3,
         "outageVrla": {
-          "announcedLossPct": 31,
+          "announcedLossPct": 30,
           "julyHeatFirstPct": 0
         },
         "outageLfp": {

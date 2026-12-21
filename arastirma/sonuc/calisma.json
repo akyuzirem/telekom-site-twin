@@ -127,7 +127,7 @@
       "heatFirstShare": 0.11,
       "julyHeatFirstShare": 0.403,
       "lossUnannounced": 0.025,
-      "lossAnnounced": 0.3284
+      "lossAnnounced": 0.3281
     },
     {
       "station": "Diyarbakır",
@@ -140,8 +140,8 @@
       "julyWorstH": 2,
       "heatFirstShare": 0.132,
       "julyHeatFirstShare": 0.48,
-      "lossUnannounced": 0.0168,
-      "lossAnnounced": 0.2704
+      "lossUnannounced": 0.0167,
+      "lossAnnounced": 0.2701
     },
     {
       "station": "Diyarbakır",
@@ -155,7 +155,7 @@
       "heatFirstShare": 0.028,
       "julyHeatFirstShare": 0.173,
       "lossUnannounced": 0.0194,
-      "lossAnnounced": 0.3129
+      "lossAnnounced": 0.3125
     },
     {
       "station": "Diyarbakır",
@@ -168,8 +168,8 @@
       "julyWorstH": 1.9,
       "heatFirstShare": 0.042,
       "julyHeatFirstShare": 0.276,
-      "lossUnannounced": 0.0103,
-      "lossAnnounced": 0.2486
+      "lossUnannounced": 0.0102,
+      "lossAnnounced": 0.2483
     },
     {
       "station": "Ankara",
@@ -210,8 +210,8 @@
       "julyWorstH": 2.7,
       "heatFirstShare": 0.011,
       "julyHeatFirstShare": 0.04,
-      "lossUnannounced": 0.0173,
-      "lossAnnounced": 0.3092
+      "lossUnannounced": 0.0172,
+      "lossAnnounced": 0.309
     },
     {
       "station": "Ankara",
@@ -224,8 +224,8 @@
       "julyWorstH": 2.7,
       "heatFirstShare": 0.026,
       "julyHeatFirstShare": 0.109,
-      "lossUnannounced": 0.008,
-      "lossAnnounced": 0.2441
+      "lossUnannounced": 0.0079,
+      "lossAnnounced": 0.2438
     },
     {
       "station": "Ankara",
@@ -239,7 +239,7 @@
       "heatFirstShare": 0.014,
       "julyHeatFirstShare": 0.097,
       "lossUnannounced": 0.018,
-      "lossAnnounced": 0.3105
+      "lossAnnounced": 0.3103
     },
     {
       "station": "Ankara",
@@ -253,7 +253,7 @@
       "heatFirstShare": 0.017,
       "julyHeatFirstShare": 0.097,
       "lossUnannounced": 0.0085,
-      "lossAnnounced": 0.2442
+      "lossAnnounced": 0.244
     },
     {
       "station": "Erzurum",
@@ -294,8 +294,8 @@
       "julyWorstH": 4.2,
       "heatFirstShare": 0,
       "julyHeatFirstShare": 0,
-      "lossUnannounced": 0.0169,
-      "lossAnnounced": 0.3079
+      "lossUnannounced": 0.0163,
+      "lossAnnounced": 0.305
     },
     {
       "station": "Erzurum",
@@ -308,8 +308,8 @@
       "julyWorstH": 5.1,
       "heatFirstShare": 0,
       "julyHeatFirstShare": 0,
-      "lossUnannounced": 0.0072,
-      "lossAnnounced": 0.2404
+      "lossUnannounced": 0.0069,
+      "lossAnnounced": 0.2376
     },
     {
       "station": "Erzurum",
@@ -322,8 +322,8 @@
       "julyWorstH": 4.2,
       "heatFirstShare": 0.001,
       "julyHeatFirstShare": 0,
-      "lossUnannounced": 0.017,
-      "lossAnnounced": 0.3081
+      "lossUnannounced": 0.0164,
+      "lossAnnounced": 0.3051
     },
     {
       "station": "Erzurum",
@@ -336,8 +336,8 @@
       "julyWorstH": 5.1,
       "heatFirstShare": 0.001,
       "julyHeatFirstShare": 0,
-      "lossUnannounced": 0.0073,
-      "lossAnnounced": 0.2406
+      "lossUnannounced": 0.007,
+      "lossAnnounced": 0.2377
     }
   ]
 }

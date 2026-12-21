@@ -127,7 +127,7 @@
       "lossUnannouncedNational": 0.025,
       "lossAnnounced": 0.256,
       "lossUnannounced": 0.032,
-      "lossesPerYear": 5,
+      "lossesPerYear": 4.99,
       "announcedLossesPerYear": 3.28,
       "unannouncedLossesPerYear": 1.72
     },
@@ -151,10 +151,10 @@
       "meanUnannouncedMin": 66,
       "lossAnnouncedNational": 0.224,
       "lossUnannouncedNational": 0.007,
-      "lossAnnounced": 0.161,
+      "lossAnnounced": 0.16,
       "lossUnannounced": 0.01,
-      "lossesPerYear": 2.59,
-      "announcedLossesPerYear": 2.06,
+      "lossesPerYear": 2.58,
+      "announcedLossesPerYear": 2.05,
       "unannouncedLossesPerYear": 0.53
     },
     {
@@ -218,7 +218,7 @@
       "lossUnannouncedNational": 0.008,
       "lossAnnounced": 0.366,
       "lossUnannounced": 0.007,
-      "lossesPerYear": 0.63,
+      "lossesPerYear": 0.62,
       "announcedLossesPerYear": 0.51,
       "unannouncedLossesPerYear": 0.11
     },
@@ -227,11 +227,11 @@
       "measure": "DC fan + kesinti başında yük ayır",
       "meanAnnouncedMin": 301,
       "meanUnannouncedMin": 61,
-      "lossAnnouncedNational": 0.211,
-      "lossUnannouncedNational": 0.005,
-      "lossAnnounced": 0.331,
+      "lossAnnouncedNational": 0.21,
+      "lossUnannouncedNational": 0.004,
+      "lossAnnounced": 0.33,
       "lossUnannounced": 0.004,
-      "lossesPerYear": 0.53,
+      "lossesPerYear": 0.52,
       "announcedLossesPerYear": 0.46,
       "unannouncedLossesPerYear": 0.06
     },
@@ -279,39 +279,39 @@
       "measure": "Aküden beslenen DC fan ekle",
       "meanAnnouncedMin": 211,
       "meanUnannouncedMin": 92,
-      "lossAnnouncedNational": 0.308,
-      "lossUnannouncedNational": 0.017,
-      "lossAnnounced": 0.302,
-      "lossUnannounced": 0.065,
-      "lossesPerYear": 2.66,
-      "announcedLossesPerYear": 1.63,
-      "unannouncedLossesPerYear": 1.03
+      "lossAnnouncedNational": 0.305,
+      "lossUnannouncedNational": 0.016,
+      "lossAnnounced": 0.299,
+      "lossUnannounced": 0.064,
+      "lossesPerYear": 2.62,
+      "announcedLossesPerYear": 1.62,
+      "unannouncedLossesPerYear": 1
     },
     {
       "station": "Erzurum",
       "measure": "DC fan + LFP akü",
       "meanAnnouncedMin": 211,
       "meanUnannouncedMin": 92,
-      "lossAnnouncedNational": 0.24,
+      "lossAnnouncedNational": 0.238,
       "lossUnannouncedNational": 0.007,
-      "lossAnnounced": 0.235,
-      "lossUnannounced": 0.037,
-      "lossesPerYear": 1.85,
-      "announcedLossesPerYear": 1.27,
-      "unannouncedLossesPerYear": 0.58
+      "lossAnnounced": 0.232,
+      "lossUnannounced": 0.036,
+      "lossesPerYear": 1.82,
+      "announcedLossesPerYear": 1.25,
+      "unannouncedLossesPerYear": 0.56
     },
     {
       "station": "Erzurum",
       "measure": "DC fan + kesinti başında yük ayır",
       "meanAnnouncedMin": 211,
       "meanUnannouncedMin": 92,
-      "lossAnnouncedNational": 0.211,
-      "lossUnannouncedNational": 0.005,
-      "lossAnnounced": 0.206,
-      "lossUnannounced": 0.027,
-      "lossesPerYear": 1.54,
-      "announcedLossesPerYear": 1.11,
-      "unannouncedLossesPerYear": 0.43
+      "lossAnnouncedNational": 0.206,
+      "lossUnannouncedNational": 0.004,
+      "lossAnnounced": 0.201,
+      "lossUnannounced": 0.026,
+      "lossesPerYear": 1.49,
+      "announcedLossesPerYear": 1.08,
+      "unannouncedLossesPerYear": 0.4
     }
   ]
 }

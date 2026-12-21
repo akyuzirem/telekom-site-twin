@@ -329,7 +329,7 @@ Sınanan üç sonuç:
 | | Bugün | LFP | Erken yük ayırma | DC fan | DC fan + yük ayırma | Oran (son / bugün) |
 |---|---|---|---|---|---|---|
 | Antalya | 0,435 | 0,439 | 0,287 | 0,316 | 0,216 | 0,50 |
-| Erzurum | 0,352 | 0,336 | 0,222 | 0,308 | 0,211 | 0,60 |
+| Erzurum | 0,352 | 0,336 | 0,222 | 0,305 | 0,206 | 0,59 |
 
 **En etkili varsayımlar (Antalya, bugünkü kabin):** kabin ısı sığası (0,29–0,66), DC yük (0,26–0,56) ve yükün kabinde ısıya dönen payı (0,31–0,56). DC eşanjör, güneş kazancı ve ayar noktası sonucu az değiştiriyor.
 
@@ -338,7 +338,7 @@ Sınanan üç sonuç:
 | | S1: LFP kazanç getirmez | S2: fan + yük ayırma ≥ %40 azaltır | S3: birlikte en iyi | Oran, ortanca (%5–%95) |
 |---|---|---|---|---|
 | Antalya | %71 | %64 | %65 | 0,53 (0,27–0,84) |
-| Erzurum | %44 | %45 | %46 | 0,63 (0,30–0,88) |
+| Erzurum | %44 | %47 | %49 | 0,61 (0,29–0,86) |
 
 **Bulgular:**
 
@@ -550,3 +550,103 @@ Bu bölümün sorusu: **Elde sınırlı jeneratör, ekip ve yakıt varken bir b�
 - Ekipler şebekenin hangi sahaya ne zaman geleceğini bilmiyor.
 - Akü, saat cinsinden bir depo olarak modellendi; süresi ikizden ilk 72 saatin sıcaklıklarıyla bir kez hesaplandı. Soğukta akü kapasitesinin düşmesi ikizde yoksa burada da yok.
 - Yol hasarı, trafik, ekiplerin dinlenmesi, yakıtın depoya gelişindeki gecikme ve iletim hatlarının (fiber) kopması modellenmedi.
+
+## Hibrit saha: baz istasyonuna güneş paneli ve akü
+
+Afet çalışması, uzun kesintide asıl sorunun yakıt olduğunu göstermişti. Bu bölüm aynı soruya enerji tarafından bakıyor: bir baz istasyonuna güneş paneli (GES) ve akü eklenirse jeneratör ve şebeke ne kadar az çalışır, şebeke ve jeneratör olmadan saha ne kadar ayakta kalır? Bu yeni bir fikir değil; şebekesiz ve hibrit sahalar dünyada ve Türkiye'de kullanılıyor. Burada üç ikiz birlikte çalışıyor:
+
+- **ges-twin:** panel DC verimi (sıcaklık katsayısı, DC kayıp, kirlenme), `pvDcPerKwp`.
+- **bess-twin:** LFP akünün yaşlanması (yarı ampirik takvim ve çevrim modeli).
+- **telekom-site-twin:** saha, akü, redresör, jeneratör, kabin ısısı.
+
+[`hibrit.ts`](hibrit.ts), çıktı [`sonuc/hibrit.json`](sonuc/hibrit.json). Betik ges-twin ve bess-twin depolarının bu deponun yanında olmasını bekliyor (ya da `GES_TWIN_DIR`, `BESS_TWIN_DIR`).
+
+### Veri ve model
+
+- **Güneş ve sıcaklık:** [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) (AB Ortak Araştırma Merkezi) saatlik seri, 2023: ışınım uydu tabanlı SARAH-3, hava sıcaklığı ERA5. Panel güneye bakıyor, eğim 30° (yıllık en iyiye yakın) ve 55° (kışı kayıran). PVGIS panel düzlemine gelen ışınımı (direkt + yaygın + yansıyan) veriyor.
+- **Panel:** ges-twin'in tek yüzlü 550 Wp modülü (sıcaklık katsayısı −%0,34/K), hücre sıcaklığı = hava + 0,032 × ışınım. Şarj kontrolörü verimi 0,97 (temsilî).
+- **Şehirler:** Antalya, Kahramanmaraş, Erzurum. Panel başına yıllık DC üretim (30°): 1822, 1800, 1612 kWh/kWp.
+- **Saha:** ikizin üç şablonu. *Şebekesiz saha:* 2 kW yük, 48 V LFP (dizi başına 9,6 kWh), 10 kVA jeneratör, eşanjörlü kabin. *Kırsal saha:* 3 kW yük, şebekeye bağlı, VRLA, 15 kVA jeneratör, klimalı kabin.
+- **Jeneratör kontrolü:** şebekesiz sahada akü %30'a inince çalışır, belirli bir doluluğa gelince durur (ikizde varsayılan %90).
+- **Akü ömrü:** her yıllık koşudan bess-twin'in görev tanımı çıkarıldı: günlük çevrim, günlük doluluk salınımı, ortalama doluluk, kabin sıcaklığı, ortalama C oranı. LFP'nin %80 kapasiteye inme süresi bu görevle hesaplandı. bess-twin'in 280 Ah LFP hücresi sahadaki LFP dizisini temsil ediyor.
+- **Kesinti:** kırsal sahada yıl içindeki kesintiler ELDER 2024 bölge sayılarından ve ortalama sürelerinden çekildi (Kahramanmaraş için bölge verisi yok). Ayrıca 6 Şubat ve 15 Temmuz'dan başlayan, şebekesiz ve jeneratörsüz birer hafta.
+- **Yakıt fiyatı:** 86 TL/L ([Paratic, 8 Aralık 2026](https://paratic.com/motorine-5-72-tl-indirim-geldi-litre-fiyati-85-50-tlye-geriledi/)).
+
+### İkize eklenenler ve düzeltilenler
+
+Yıllık koşu için ikize şunlar eklendi (8 test, önce kırmızı):
+
+- Saatlik ölçülmüş hava girişi: sıcaklık, ışık ve panel üretimi, yıl boyunca.
+- Birden çok kesinti.
+- Şebekeden çekilen enerji.
+
+Yıllık koşular ikizin üç sadeleştirmesini ortaya çıkardı; üçü de düzeltildi:
+
+1. **Dolu akü güneşi yutuyordu.** Şebekesiz sahada akü tam doluyken fazla güneş "aküye girdi" sayılıyordu. Artık boşa gidiyor; düşük sıcaklıkta LFP şarj sınırı da uygulanıyor.
+2. **Kapanan saha güneşle geri açılmıyordu.** Akü bitip saha kapanınca, güneş aküyü doldursa bile saha ancak AC gelince açılıyordu. Artık LVD, akü toparlanınca yükü geri bağlıyor.
+3. **Eşanjör fanları soğukta da çalışıyordu.** Fanlar kışın da dönüp kabini dışarıya yaklaştırıyordu. Artık kabin 15 °C'nin altındayken duruyor (temsilî), cihaz ısısı kabini ısıtıyor.
+
+Önceki çalışmaların sonuçları yeniden üretildi. Soğukta fanlar durunca aküden biraz daha az güç çekiliyor. Sonuçların çoğu binde birler düzeyinde değişti. En büyük fark Erzurum'un duyarlılık tablosunda: DC fanlı düzenlerin kayıp olasılığı 0,005–0,008 azaldı, Monte Carlo'da S2'nin tuttuğu pay %45'ten %47'ye çıktı. İlgili satırlar güncellendi; hiçbir bulgu değişmedi.
+
+### Sonuçlar
+
+**Şebekesiz saha, yıllık jeneratör yakıtı (LFP 2 dizi = 19,2 kWh, jeneratör %90'da duruyor):**
+
+| Panel | Antalya | Kahramanmaraş | Erzurum |
+|---|---|---|---|
+| Yok | 6.630 L | 6.607 L | 6.498 L |
+| 3 kWp | 4.686 L | 4.685 L | 4.783 L |
+| 6 kWp | 3.415 L | 3.446 L | 3.705 L |
+| 12 kWp | 2.937 L | 3.010 L | 3.158 L |
+
+**Aynı saha, akü ve jeneratörün durma noktasıyla birlikte (12 kWp):**
+
+| Akü | Jeneratör durur | Antalya | Kahramanmaraş | Erzurum | Jeneratör saati (Antalya) |
+|---|---|---|---|---|---|
+| 19,2 kWh | %90 | 2.937 L | 3.010 L | 3.158 L | 1.445 sa |
+| 38,4 kWh | %90 | 2.818 L | 2.674 L | 2.879 L | 1.250 sa |
+| 38,4 kWh | %50 | 1.539 L | 1.551 L | 1.804 L | 745 sa |
+| 57,6 kWh | %90 | 787 L | 913 L | 1.324 L | 362 sa |
+| 57,6 kWh | %50 | 581 L | 701 L | 1.092 L | 282 sa |
+
+Panelsiz sahanın 6.630 L'si yılda yaklaşık 570 bin TL; 12 kWp, 57,6 kWh ve %50'de duran jeneratörle Antalya'da 581 L, yaklaşık 50 bin TL.
+
+**LFP akünün %80 kapasiteye inme süresi (bess-twin, jeneratör %90'da duruyor, 12 kWp):** 19,2 kWh ile 7,6 / 8,3 / 9,5 yıl; 38,4 kWh ile 11,9 / 13,1 / 15,9 yıl; 57,6 kWh ile 16,1 / 17,8 / 22,8 yıl (Antalya / Kahramanmaraş / Erzurum). Küçük akü her gün derin çevrim yapıyor ve çabuk yaşlanıyor. Erzurum'un serin kabini aküyü koruyor.
+
+**Jeneratörsüz, yalnız güneş ve akü (yılın hizmette geçen payı):** 12 kWp ve 57,6 kWh ile Antalya %94, Kahramanmaraş %92, Erzurum %81. 6 kWp ve 19,2 kWh ile %46–57.
+
+**Şebekeye bağlı kırsal saha (3 kW):** yıllık şebeke enerjisi 33,0 MWh. 3 kWp panel bunu 5,0–5,6 MWh (%15–17), 6 kWp 8,0–9,0 MWh (%24–27) azaltıyor. Bölgenin kesintilerinde jeneratör yılda yaklaşık 65 saat çalışıyor, 107–111 L yakıyor; panel bunu %9–16 azaltıyor.
+
+**Şebeke ve jeneratör olmadan bir hafta (kırsal saha, yük kesinti başında ayrılıyor; sahanın hizmette geçen payı):**
+
+| Akü | Panel | Kahramanmaraş, 6 Şubat | Kahramanmaraş, 15 Temmuz | Erzurum, 6 Şubat |
+|---|---|---|---|---|
+| VRLA 2 dizi | yok | %4 | %4 | %4 |
+| VRLA 2 dizi | 6 kWp | %50 | %66 | %32 |
+| LFP 2 dizi | 6 kWp | %55 | %72 | %4 |
+| LFP 4 dizi | 6 kWp | %64 | %82 | %9 |
+
+### Bulgular
+
+1. **Güneş paneli şebekesiz sahada jeneratörü yarıya indiriyor.** 6 kWp panel, ne aküye ne kontrole dokunmadan yakıtı üç şehirde de %43–48 azaltıyor. Güneşin az olduğu Erzurum'da bile kazanç büyük, çünkü yük gece gündüz sabit ve panel her gün bir kısmını karşılıyor.
+2. **Jeneratörün nerede durduğu panel kadar önemli ve bedava.** Jeneratör aküyü %90'a kadar doldurunca ertesi günün güneşine yer kalmıyor. Bu yüzden durma noktası %90'da kalırsa daha büyük akü bazen daha çok yakıt yakıyor (6 kWp'de 2 diziden 4 diziye çıkınca). Durma noktasını %50'ye indirmek 12 kWp ve 38,4 kWh'te yakıtı %37–45 azaltıyor. Karşılığında jeneratör yılda daha sık çalışıp duruyor (331'den 403 kalkışa).
+3. **Akü büyüdükçe hem yakıt hem akü ömrü iyileşiyor.** Küçük akü her gün derin çevrimle 8–10 yılda %80'e iniyor. Üç katı akü 16–23 yıl dayanıyor ve %50'de duran jeneratörü yılda 280–540 saate indiriyor.
+4. **Yalnız güneş ve akü sahayı taşımıyor.** En büyük düzenle bile yılın %6–19'unda saha kapalı kalıyor, en kötüsü kışın. Jeneratör yedek olarak kalmalı, ama yılda yüzlerce saat çalışan bir yedek olarak.
+5. **Dik eğim (55°) burada işe yaramadı.** Kış üretimini artırsa da yıllık üretimi %4–5 düşürüyor; jeneratör kışı zaten kapattığı için yakıt %3–7 artıyor. Kışı kayıran eğim yalnız jeneratörsüz sahalarda anlamlı olabilir.
+6. **Afette güneş geceleri kurtarmıyor ama günleri kurtarıyor.** Panel sahanın ilk kararmasını geciktirmiyor (kesinti gece başlıyor, akü sabaha kadar bitiyor). Ama gündüz sahayı geri açıyor: deprem haftasında Kahramanmaraş'ta hizmet %4'ten %50–64'e çıkıyor.
+7. **Soğuk bölgede LFP'nin ısıtıcısı şart.** Erzurum'da şubatta saha kapanınca kabin donuyor ve LFP 0 °C altında şarj edilemediği için güneş aküyü dolduramıyor: hizmet %4–9'da kalıyor. Aynı koşulda VRLA %32'ye çıkıyor. Dış ortam LFP modüllerinin çoğunda bu yüzden ısıtıcı var; ikiz ısıtıcıyı modellemiyor.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Şebekesiz ve zayıf şebekeli sahalara güneş paneli ekle. Hibrit kontrolörde jeneratörün durma doluluğunu %50–70'e indir. Bütçe varsa aküyü büyüt, LFP ise soğuk bölgede ısıtıcılı seç.
+- **Gerekçe:** Panel ve kontrol ayarı birlikte yakıtı ve jeneratör saatini yarıdan fazla azaltıyor. Büyük akü hem yakıtı hem kendi yaşlanmasını azaltıyor. Afette sahayı gündüzleri ayakta tutuyor.
+- **Risk ve önlemi:** Panel ve akü maliyeti hesaba katılmadı; yalnız yakıt tasarrufu var. Geri ödeme için güncel teklif fiyatları gerekiyor. Kar, gölge ve hırsızlık hesaba katılmadı.
+
+### Sınırlar
+
+- Tek yıl (2023), tek bir ışınım kaynağı (PVGIS SARAH-3).
+- PVGIS panel üstündeki karı hesaba katmıyor; Erzurum'un kış üretimi gerçekte daha düşük olabilir. Gölge de yok.
+- Panel modeli sade: ges-twin'in kayıp zinciri, sabit eğim, şarj kontrolörü sabit verimli.
+- Jeneratör kontrolü yalnız iki eşikle çalışıyor. Asgari çalışma süresi, hava tahmini ya da kalkış sayısının jeneratör aşınmasına etkisi yok.
+- Şebekeye bağlı sahada akü günlük kullanılmıyor (yalnız kesintide). Fazla güneş şebekeye verilmiyor ve boşa gidiyor.
+- LFP ısıtıcısı modellenmedi. LFP yaşlanması bir yılın ortalama göreviyle hesaplandı; temsilci hücre bess-twin'in 280 Ah hücresi.
+- Maliyet: yalnız yakıt TL'ye çevrildi. Panel, akü, montaj ve bakım maliyeti yok.
