@@ -192,8 +192,8 @@ Sıklık elimizde olduğu için yeni bir ölçü hesaplanabiliyor: **bir sahanı
 | Bugünkü düzen: klima + VRLA akü | 3,8 | 7,8 | 1,4 | 3,4 |
 | Aküyü LFP yap | 3,8 | 7,8 | 1,4 | 3,2 |
 | Kesinti başında yük ayır | 2,0 | 3,8 | 0,7 | 1,7 |
-| Aküden beslenen DC fan ekle | 2,2 | 5,0 | 0,9 | 2,7 |
-| DC fan + LFP akü | 1,6 | 3,8 | 0,6 | 1,9 |
+| Aküden beslenen DC fan ekle | 2,2 | 5,0 | 0,9 | 2,6 |
+| DC fan + LFP akü | 1,6 | 3,8 | 0,6 | 1,8 |
 | DC fan + kesinti başında yük ayır | 1,3 | 2,6 | 0,5 | 1,5 |
 
 **Bulgular:**
