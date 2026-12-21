@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { cloneSite, ratings, type Site, templateById } from '../src/layers/1-equipment'
 import { type Scenario, type SimResult, simulate } from '../src/layers/3-calc'
 import { CITIES, HOURS, hourOf, MODULE, MPPT_EFFICIENCY, TILTS, type Weather, weather, YEAR } from './hava'
-import { REGION_OUTAGES } from './ortak'
+import { REGION_OUTAGES, regionOutages } from './ortak'
 
 const bessDir = process.env.BESS_TWIN_DIR ?? resolve(import.meta.dirname, '../../bess-twin')
 const bessCalc = await import(pathToFileURL(`${bessDir}/src/layers/3-calc/index.ts`).href)
@@ -70,23 +70,6 @@ function offGridSite(pvKWp: number, strings: number, generator = true): Site {
 }
 
 // ── 2. Grid-connected rural site: PV against the grid bill, and the generator in the region's outages ────────────────
-/** A year of outages drawn from the region's yearly count and mean duration (ELDER 2024), exponential durations, at
- * random times (seeded). */
-function regionOutages(region: string, seed: number) {
-  let s = seed >>> 0
-  const r = () => {
-    s = (s * 1664525 + 1013904223) % 4294967296
-    return s / 4294967296
-  }
-  const o = REGION_OUTAGES[region]
-  const list: { startMin: number; durationMin: number }[] = []
-  for (const kind of [o.announced, o.unannounced]) {
-    const mean = kind.min / kind.perY
-    const count = Math.round(kind.perY)
-    for (let k = 0; k < count; k++) list.push({ startMin: Math.floor(r() * (HOURS - 48) * 60), durationMin: -mean * Math.log(1 - r()) })
-  }
-  return list
-}
 function ruralSite(pvKWp: number, chemistry: 'vrla' | 'lfp'): Site {
   const s = cloneSite(templateById('kirsal').site)
   s.pvKWp = pvKWp
@@ -170,7 +153,7 @@ for (const city of CITIES) {
 
   // 2. Grid-connected rural site. Kahramanmaraş has no region in the outage table: its outages are left out.
   const region = REGION_OUTAGES[city.name] ? city.name : null
-  const outages = region ? regionOutages(region, 7) : []
+  const outages = region ? regionOutages(region, 7, HOURS) : []
   for (const chem of ['vrla', 'lfp'] as const) {
     for (const pv of [0, 3, 6]) {
       const r = simulate(ruralSite(pv, chem), year(w30, { outage: null, outages }))
