@@ -90,20 +90,24 @@ export function ruralSite(layout: Layout, chemistry: 'vrla' | 'lfp'): Site {
 
 export type Run = { day: number; hour: number; outsideC: number; heatMin: number | null; batteryMin: number | null; shedMin: number | null }
 
-/** An outage starting every START_EVERY_H hours of the year (or every `everyH`), each followed for RUN_H hours. */
-export function runs(s: Site, temps: number[], extra: Partial<Scenario> = {}, everyH = START_EVERY_H): Run[] {
+/** An outage starting every START_EVERY_H hours of the year (or every `everyH`), each followed for RUN_H hours. A run
+ * may begin `leadH` hours before its outage (for what the site does ahead of an announced one); times count from the
+ * outage. */
+export function runs(s: Site, temps: number[], extra: Partial<Scenario> = {}, everyH = START_EVERY_H, leadH = 0): Run[] {
   const out: Run[] = []
-  for (let at = 0; at + RUN_H + 1 < temps.length; at += everyH) {
-    const startHour = at % 24
+  const since = (m: number | null) => (m === null ? null : Math.max(0, m - leadH * 60))
+  for (let at = Math.ceil(leadH / everyH) * everyH; at + RUN_H + 1 < temps.length; at += everyH) {
+    const from = at - leadH
+    const startHour = from % 24
     const outsideAt = (hour: number) => {
-      const i = at + ((hour - startHour + 24) % 24)
+      const i = from + ((hour - startHour + 24) % 24)
       const lo = Math.floor(i)
       return temps[lo] + (temps[Math.min(lo + 1, temps.length - 1)] - temps[lo]) * (i - lo)
     }
     const r = simulate(s, {
-      hours: RUN_H, startHour, outsideAt, outage: { startMin: 0, durationMin: RUN_H * 60 }, generatorFails: true, stepS: 60, ...extra,
+      hours: RUN_H + leadH, startHour, outsideAt, outage: { startMin: leadH * 60, durationMin: RUN_H * 60 }, generatorFails: true, stepS: 60, ...extra,
     })
-    out.push({ day: Math.floor(at / 24), hour: startHour, outsideC: temps[at], heatMin: r.overheatMin, batteryMin: r.siteDownMin, shedMin: r.shedMin })
+    out.push({ day: Math.floor(at / 24), hour: at % 24, outsideC: temps[at], heatMin: since(r.overheatMin), batteryMin: since(r.siteDownMin), shedMin: since(r.shedMin) })
   }
   return out
 }

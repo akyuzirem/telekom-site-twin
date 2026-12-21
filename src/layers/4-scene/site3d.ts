@@ -459,7 +459,7 @@ export class Site3D {
     this.paintSky()
     if (m && state) {
       for (const c of this.cables.values()) if (c.mesh.visible) c.map.offset.x -= (motion * c.speed) / DASH_M
-      if (state.cooler === 'klima') for (const f of m.cooling.klimaFans) f.rotation.z += motion * 16
+      if (state.cooler === 'klima' || state.cooler === 'dcklima') for (const f of m.cooling.klimaFans) f.rotation.z += motion * 16
       if (state.cooler === 'esanjor') for (const f of m.cooling.exchangerFans) f.rotation.z += motion * 13
       const blink = Math.sin(this.time * 7)
       m.rack.leds.forEach((led, i) => {

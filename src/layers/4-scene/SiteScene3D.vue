@@ -41,7 +41,7 @@ const labels = computed<Partial<Record<PartId, Label>>>(() => {
     kule: { name: t('Kule'), tone: !s.siteUp ? 'bad' : s.shed ? 'warn' : '', text: !s.siteUp ? t('servis dışı') : s.shed ? t('kısmi yük') : t('yayında') },
     redresor: { name: t('Redresör'), tone: '', text: s.source === 'grid' || s.source === 'gen' ? `${number(s.busV, 1)} V` : t('beklemede') },
     ats: { name: t('ATS'), tone: '', text: s.source === 'gen' ? t('jeneratörde') : s.source === 'grid' ? t('şebekede') : t('bekliyor') },
-    klima: { name: t('Soğutma'), tone: '', text: { klima: t('klima'), esanjor: t('eşanjör fanları'), yok: t('kapalı') }[s.cooler] },
+    klima: { name: t('Soğutma'), tone: '', text: { klima: t('klima'), dcklima: t('48 V klima'), esanjor: t('eşanjör fanları'), yok: t('kapalı') }[s.cooler] },
   }
   if (props.site.pvKWp > 0) {
     const lost = s.pvKW - used > 0.1
