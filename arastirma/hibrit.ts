@@ -8,49 +8,12 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { cloneSite, ratings, type Site, templateById } from '../src/layers/1-equipment'
 import { type Scenario, type SimResult, simulate } from '../src/layers/3-calc'
+import { CITIES, HOURS, hourOf, MODULE, MPPT_EFFICIENCY, TILTS, type Weather, weather, YEAR } from './hava'
 import { REGION_OUTAGES } from './ortak'
 
-const gesDir = process.env.GES_TWIN_DIR ?? resolve(import.meta.dirname, '../../ges-twin')
 const bessDir = process.env.BESS_TWIN_DIR ?? resolve(import.meta.dirname, '../../bess-twin')
-const gesCalc = await import(pathToFileURL(`${gesDir}/src/layers/3-calc/index.ts`).href)
-const gesEquip = await import(pathToFileURL(`${gesDir}/src/layers/1-equipment/index.ts`).href)
 const bessCalc = await import(pathToFileURL(`${bessDir}/src/layers/3-calc/index.ts`).href)
 const bessEquip = await import(pathToFileURL(`${bessDir}/src/layers/1-equipment/index.ts`).href)
-
-// ── Weather ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-const YEAR = 2023
-const HOURS = 8760
-const UTC_OFFSET_H = 3
-const CITIES = [
-  { name: 'Antalya', lat: 36.9, lon: 30.8 },
-  { name: 'Kahramanmaraş', lat: 37.58, lon: 36.93 },
-  { name: 'Erzurum', lat: 39.9, lon: 41.27 },
-]
-/** Array tilts, facing south: about the yearly optimum at these latitudes, and a steep tilt off-grid designers use to
- * favour winter. */
-const TILTS = [30, 55]
-/** The monofacial module of ges-twin's catalogue, and the charge controller between the array and the 48 V bus. */
-const MODULE = gesEquip.MODULES.find((m: { id: string }) => m.id === 'mono-550')
-const MPPT_EFFICIENCY = 0.97 // temsili
-
-type Weather = { airC: number[]; sun: number[]; pvPerKWp: number[] }
-/** One year of hourly weather in local time (UTC+3) for a tilted, south-facing array. */
-async function weather(lat: number, lon: number, tilt: number): Promise<Weather> {
-  const url = `https://re.jrc.ec.europa.eu/api/v5_3/seriescalc?lat=${lat}&lon=${lon}&startyear=${YEAR}&endyear=${YEAR}&outputformat=json&components=1&angle=${tilt}&aspect=0`
-  const rows: Record<string, number>[] = (await (await fetch(url)).json()).outputs.hourly
-  if (rows.length !== HOURS) throw new Error(`PVGIS gave ${rows.length} hours`)
-  // The series is in UTC; local hour i is UTC hour i − 3. The first three local hours borrow the last of the year.
-  const at = (i: number) => rows[(i - UTC_OFFSET_H + HOURS) % HOURS]
-  const airC: number[] = [], sun: number[] = [], pvPerKWp: number[] = []
-  for (let i = 0; i < HOURS; i++) {
-    const r = at(i)
-    const poa = r['Gb(i)'] + r['Gd(i)'] + r['Gr(i)']
-    airC.push(r.T2m)
-    sun.push(poa / 1000)
-    pvPerKWp.push(gesCalc.pvDcPerKwp(poa, r.T2m, MODULE.tempCoeffPmax) * MPPT_EFFICIENCY)
-  }
-  return { airC, sun, pvPerKWp }
-}
 
 const year = (w: Weather, extra: Partial<Scenario> = {}): Partial<Scenario> => ({
   hours: HOURS, startHour: 0, outsideByHour: w.airC, sunByHour: w.sun, pvPerKWpByHour: w.pvPerKWp, stepS: 300, ...extra,
@@ -58,6 +21,13 @@ const year = (w: Weather, extra: Partial<Scenario> = {}): Partial<Scenario> => (
 
 /** Hours in the run the site was out of service, from the five-minute samples. */
 const downH = (r: SimResult) => r.samples.filter((s) => !s.siteUp).length / 12
+/** Share of each month (January first) the site was out of service in a run of the whole year. */
+const downShareByMonth = (r: SimResult) => Array.from({ length: 12 }, (_, i) => {
+  const from = hourOf(i + 1, 1, 0) * 60
+  const to = i === 11 ? HOURS * 60 : hourOf(i + 2, 1, 0) * 60
+  const month = r.samples.filter((s) => s.min >= from && s.min < to)
+  return +(month.filter((s) => !s.siteUp).length / month.length).toFixed(2)
+})
 
 // ── LFP ageing, from bess-twin ────────────────────────────────────────────────────────────────────────────────────────
 /** A prismatic LFP cell of bess-twin's catalogue stands in for the site's LFP string (temsili). */
@@ -125,8 +95,6 @@ function ruralSite(pvKWp: number, chemistry: 'vrla' | 'lfp'): Site {
 }
 
 // ── 3. A week without grid or generator: what the sun adds ───────────────────────────────────────────────────────────
-/** Local hour of the year for a date and hour. */
-const hourOf = (month: number, day: number, hour: number) => (Date.UTC(YEAR, month - 1, day, hour) - Date.UTC(YEAR, 0, 1)) / 3_600_000
 const WEEK_H = 168
 const WEEKS = [
   { name: '6 Şubat (deprem haftası)', start: hourOf(2, 6, 4) },
@@ -195,7 +163,7 @@ for (const city of CITIES) {
     for (const strings of [2, 6]) {
       for (const [deg, w] of [[30, w30], [55, w55]] as const) {
         const r = simulate(offGridSite(pv, strings, false), year(w))
-        solarOnly.push({ city: city.name, pvKWp: pv, strings, tiltDeg: deg, downH: downH(r), availability: +(1 - downH(r) / HOURS).toFixed(4) })
+        solarOnly.push({ city: city.name, pvKWp: pv, strings, tiltDeg: deg, downH: downH(r), availability: +(1 - downH(r) / HOURS).toFixed(4), downShareByMonth: downShareByMonth(r) })
       }
     }
   }
