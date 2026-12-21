@@ -32,6 +32,24 @@ export const REGION_OUTAGES: Record<string, { announced: { min: number; perY: nu
   Erzurum: { announced: { min: 1136.8, perY: 5.4 }, unannounced: { min: 1450.3, perY: 15.7 } },
 }
 
+/** A year of outages drawn from the region's yearly count and mean duration (ELDER 2024), exponential durations, at
+ * random times (seeded). */
+export function regionOutages(region: string, seed: number, hours: number) {
+  let s = seed >>> 0
+  const r = () => {
+    s = (s * 1664525 + 1013904223) % 4294967296
+    return s / 4294967296
+  }
+  const o = REGION_OUTAGES[region]
+  const list: { startMin: number; durationMin: number }[] = []
+  for (const kind of [o.announced, o.unannounced]) {
+    const mean = kind.min / kind.perY
+    const count = Math.round(kind.perY)
+    for (let k = 0; k < count; k++) list.push({ startMin: Math.floor(r() * (hours - 48) * 60), durationMin: -mean * Math.log(1 - r()) })
+  }
+  return list
+}
+
 export type Layout = { id: string; name: string; cooling: Site['cooling'] }
 export const LAYOUTS: Layout[] = [
   { id: 'klima', name: 'Yalnız klima', cooling: { type: 'klima', klimaKW: 2.5, cop: 3, exchangerWPerK: 0, fanKW: 0, setpointC: 25 } },

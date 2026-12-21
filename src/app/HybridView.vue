@@ -27,7 +27,7 @@ const STORIES: Story[] = [
   },
   {
     id: 'kesinti', name: 'Şebeke kesildi', template: 'kirsal', week: 'antalya-temmuz', outageH: 12, shedOn: 'lvd',
-    text: 'Şebekeli kırsal sahada ikinci günün sabahı elektrik 12 saat kesilir. Önce akü devralır, sonra jeneratör. Öğlen jeneratörün yüküne bak: güneş yükü öyle azaltır ki dizel %30\'un altında, verimsiz çalışır.',
+    text: 'Şebekeli kırsal sahada ikinci günün sabahı elektrik 12 saat kesilir. Önce akü devralır, sonra jeneratör. Öğlen jeneratörün yüküne bak: güneş yükü öyle azaltır ki dizel %30\'un altında, verimsiz çalışır. Sonra jeneratörü dinlendiren kontrolü açıp farkı gör.',
     site: (s) => { s.pvKWp = 6 },
   },
   {
@@ -46,6 +46,10 @@ const s = ref<Site>(build(story.value))
 const weekId = ref(story.value.week)
 const outageH = ref(story.value.outageH)
 const stopSoc = ref(0.9)
+/** The hybrid control: the generator rests through an outage while the sun carries the load. */
+const rest = ref(false)
+/** Battery level that brings a resting generator back: half is kept in case it fails to start. */
+const REST_RECALL_SOC = 0.5
 
 /** Playback opens at noon of the first day, with the sun up. */
 const OPEN_MIN = 8 * 60
@@ -59,18 +63,22 @@ function tell(next: Story) {
   weekId.value = next.week
   outageH.value = next.outageH
   stopSoc.value = 0.9
+  rest.value = false
   minute.value = OPEN_MIN
 }
 
 const week = computed(() => weekById(weekId.value))
 const outage = computed(() => (!s.value.gridConnected || outageH.value === 0 ? null
   : { startMin: outageH.value === WEEK_H ? 0 : OUTAGE_START_MIN, durationMin: outageH.value * 60 }))
-const run = (site: Site) => simulate(site, {
+const controlled = computed(() => rest.value && s.value.gridConnected && s.value.generator.installed && outage.value !== null)
+const run = (site: Site, control = controlled.value) => simulate(site, {
   hours: WEEK_H, startHour: week.value.startHour, outsideByHour: week.value.airC, sunByHour: week.value.sun, pvPerKWpByHour: week.value.pvPerKWp,
   outage: outage.value, genStopSoc: stopSoc.value, startSoc: s.value.gridConnected ? 1 : 0.85, shedOn: story.value.shedOn, stepS: 60,
+  ...(control ? { genControl: 'sun' as const, genStartSoc: REST_RECALL_SOC } : {}),
 })
 const result = computed(() => run(JSON.parse(JSON.stringify(s.value))))
 const without = computed(() => run({ ...JSON.parse(JSON.stringify(s.value)), pvKWp: 0 }))
+const uncontrolled = computed(() => (controlled.value ? run(JSON.parse(JSON.stringify(s.value)), false) : null))
 const SAMPLES_PER_H = 12
 const upShare = (r: SimResult) => r.samples.filter((x) => x.siteUp).length / r.samples.length
 const figures = computed(() => {
@@ -174,8 +182,9 @@ const pct = (v: number) => number(v * 100, 0)
 
   <dl class="metrics">
     <div :data-tone="figures.up < 0.9 ? 'bad' : figures.up < 0.999 ? 'warn' : undefined"><dt>{{ t('Yayında kalma') }}</dt><dd>%{{ pct(figures.up) }}</dd><small>{{ t('panelsiz %{p}', { p: pct(figures.upWithout) }) }}</small></div>
-    <div v-if="s.generator.installed"><dt>{{ t('Haftalık yakıt') }}</dt><dd>{{ number(figures.fuel, 0) }} L</dd><small>{{ t('panelsiz {l} L', { l: number(figures.fuelWithout, 0) }) }}</small></div>
+    <div v-if="s.generator.installed"><dt>{{ t('Haftalık yakıt') }}</dt><dd>{{ number(figures.fuel, 0) }} L</dd><small>{{ uncontrolled ? t('kontrolsüz {l} L', { l: number(uncontrolled.fuelL, 0) }) : t('panelsiz {l} L', { l: number(figures.fuelWithout, 0) }) }}</small></div>
     <div v-if="s.generator.installed"><dt>{{ t('Jeneratör') }}</dt><dd>{{ duration(figures.genH) }}</dd><small>{{ t('{n} kez çalıştı', { n: figures.starts }) }}</small></div>
+    <div v-if="s.generator.installed && s.gridConnected"><dt>{{ t('%30 altı yükte') }}</dt><dd>{{ duration(result.genLowLoadH) }}</dd><small>{{ uncontrolled ? t('kontrolsüz {h}', { h: duration(uncontrolled.genLowLoadH) }) : t('dizel için verimsiz') }}</small></div>
     <div v-if="s.pvKWp > 0"><dt>{{ t('Güneşin payı') }}</dt><dd>%{{ pct(figures.sunShare) }}</dd><small>{{ t('{k} kWh kullanıldı', { k: number(figures.usedKWh, 0) }) }}</small></div>
     <div v-if="s.pvKWp > 0"><dt>{{ t('Boşa giden güneş') }}</dt><dd>{{ number(figures.lostKWh, 0) }} kWh</dd><small>{{ t('akü dolu ya da şarj sınırında') }}</small></div>
   </dl>
@@ -198,6 +207,11 @@ const pct = (v: number) => number(v * 100, 0)
         <legend>{{ t('Koşullar') }}</legend>
         <label>{{ t('Yer ve hafta') }}<select v-model="weekId"><option v-for="w in WEEKS" :key="w.id" :value="w.id">{{ w.city }} · {{ t(w.name) }}</option></select></label>
         <label v-if="s.gridConnected">{{ t('Şebeke') }}<select v-model.number="outageH"><option :value="0">{{ t('Kesinti yok') }}</option><option :value="12">{{ t('12 saat kesinti') }}</option><option :value="WEEK_H">{{ t('Bütün hafta yok') }}</option></select></label>
+        <template v-if="s.gridConnected && s.generator.installed">
+          <label class="check"><input v-model="rest" type="checkbox" :disabled="s.pvKWp === 0 || !outage">{{ t('Güneş taşırken jeneratörü dinlendir') }}</label>
+          <p class="note">{{ t('Akü %90 dolu, güneş yükü karşılıyor ve kabin serinse jeneratör durur. Akü %50\'ye inince ya da kabin 35 °C olunca geri çağrılır.') }}</p>
+        </template>
+        <label v-if="s.cooling.type !== 'esanjor'" class="check"><input v-model="s.cooling.type" type="checkbox" true-value="hibrit" false-value="klima">{{ t('Klimaya ek DC eşanjör') }}</label>
       </fieldset>
       <p class="note">{{ t('Işınım ve sıcaklık: PVGIS (© Avrupa Birliği), 2023, saatlik. Saha temsilidir; kar ve gölge hesapta yok.') }}</p>
     </form>
