@@ -28,6 +28,10 @@ export type Scenario = {
   /** Off-grid cycling: start the generator at this state of charge, stop it at that one. */
   genStartSoc: number
   genStopSoc: number
+  /** How the generator of a grid-connected site runs through an outage: 'outage' = from the loss of the grid until it
+   * is back; 'sun' = it rests once the battery is at `genStopSoc`, the sun covers the load and the cabin is cool, and
+   * returns when the battery falls to `genStartSoc` or the cabin warms up. */
+  genControl: 'outage' | 'sun'
   /** State of charge at the start of the run. */
   startSoc: number
   /** When the non-critical load is shed on battery: at the low voltage disconnect only ('lvd'), as soon as the site is
@@ -49,7 +53,7 @@ export type Scenario = {
 
 export const DEFAULT_SCENARIO: Scenario = {
   hours: 12, startHour: 14, outsideAt: () => 30, outage: { startMin: 30, durationMin: 240 }, generatorFails: false,
-  atsStartDelayS: 10, retransferMin: 5, cooldownMin: 5, genStartSoc: 0.3, genStopSoc: 0.9, startSoc: 1, shedOn: 'lvd', stepS: 30,
+  atsStartDelayS: 10, retransferMin: 5, cooldownMin: 5, genStartSoc: 0.3, genStopSoc: 0.9, genControl: 'outage', startSoc: 1, shedOn: 'lvd', stepS: 30,
 }
 
 export type Sample = {
@@ -65,6 +69,8 @@ export type SimResult = {
    * may throttle or trip there, which the model leaves to the reader). */
   overheatMin: number | null
   siteDownMin: number | null; shedMin: number | null; genRunH: number; genStarts: number; fuelL: number; genMeanLoadShare: number
+  /** Hours the generator carried less than its smallest healthy load (wet stacking). */
+  genLowLoadH: number
   minSoc: number; maxCabinC: number; equivalentCycles: number; pvKWh: number
   /** Energy taken from the grid: the rectifier's input and the compressor, kWh. */
   gridKWh: number
@@ -85,6 +91,11 @@ const EXCHANGER_STOP_C = 15
 const REST_ABOVE_NOMINAL_V = 2.4
 /** How hard the cooler's thermostat pulls the cabin back to its setpoint, W per kelvin of error (representative). */
 const THERMOSTAT_W_PER_K = 400
+/** With the 'sun' control: the cabin temperature that brings the resting generator back for the air conditioner, °C,
+ * and how far above its setpoint the cabin may be when the generator goes to rest, K. The first sits 5 K under the
+ * equipment's normal limit (representative). */
+const GEN_RECALL_C = EQUIPMENT_AIR_C.normalHigh - 5
+const GEN_REST_ABOVE_SETPOINT_K = 2
 /** Hours of daylight output of a PV array: a sine from 06:00 to 18:00. */
 const sun = (hour: number) => Math.max(0, Math.sin((Math.PI * (hour - 6)) / 12))
 /** Share of the array's nameplate the built-in curve delivers at full sun (heat, wiring, dirt). */
@@ -132,6 +143,9 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   let genStarts = 0
   let fuelL = 0
   let genLoadSum = 0
+  let genLowLoadH = 0
+  /** The generator was sent to rest by the 'sun' control and the outage goes on. */
+  let resting = false
   let dischargeKWh = 0
   let pvKWh = 0
   let gridKWh = 0
@@ -164,12 +178,17 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     }
 
     // Generator state machine.
+    if (gridOn) resting = false
+    const tooWarm = c.type !== 'esanjor' && cabinC >= GEN_RECALL_C
     const wantGen = site.generator.installed && (site.gridConnected
-      ? !gridOn && gridLostS >= sc.atsStartDelayS
+      ? !gridOn && gridLostS >= sc.atsStartDelayS && (!resting || soc <= sc.genStartSoc || tooWarm)
       : gen === 'running' || gen === 'starting' ? soc < sc.genStopSoc : soc <= sc.genStartSoc)
     if (gen === 'off' && wantGen) {
       gen = 'starting'; genTimerS = 0; genStarts++
-      note(min, 'ats', site.gridConnected ? 'ATS jeneratörü çalıştırdı.' : `Akü %${Math.round(soc * 100)}: jeneratör çalıştırıldı.`)
+      const why = !resting ? 'ATS jeneratörü çalıştırdı.' : soc <= sc.genStartSoc
+        ? `Akü %${Math.round(soc * 100)}: jeneratör yeniden çalıştırıldı.` : `Kabin ${Math.round(cabinC)} °C: jeneratör klima için yeniden çalıştırıldı.`
+      resting = false
+      note(min, 'ats', site.gridConnected ? why : `Akü %${Math.round(soc * 100)}: jeneratör çalıştırıldı.`)
     } else if (gen === 'starting') {
       genTimerS += sc.stepS
       if (genTimerS >= GENERATOR.startS) {
@@ -179,7 +198,14 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     } else if (gen === 'running') {
       const back = site.gridConnected && gridOn && gridBackS >= sc.retransferMin * 60
       const full = !site.gridConnected && soc >= sc.genStopSoc
-      if (back || full) {
+      const loadNowKW = site.dcLoadKW * (shed ? 1 - site.sheddableShare : 1) + (fansOn ? c.fanKW : 0)
+      const cool = c.type === 'esanjor' || cabinC <= c.setpointC + GEN_REST_ABOVE_SETPOINT_K
+      const rest = sc.genControl === 'sun' && site.gridConnected && !gridOn && cool && soc >= sc.genStopSoc
+        && site.pvKWp * pvPerKWpAt(hour, hourOfRun) >= loadNowKW
+      if (rest) {
+        resting = true; gen = 'cooldown'; genTimerS = 0
+        note(min, 'ats', `Güneş yükü taşıyor, akü %${Math.round(soc * 100)}: jeneratör dinlenmeye alındı.`)
+      } else if (back || full) {
         gen = 'cooldown'; genTimerS = 0
         note(min, 'ats', back ? 'Yük şebekeye aktarıldı. Jeneratör soğumaya geçti.' : `Akü %${Math.round(soc * 100)}: jeneratör durduruluyor, soğumaya geçti.`)
       }
@@ -275,7 +301,7 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     if (genSupplies) {
       const outKW = inputKW(rectDcKW, effNow) + (klimaOn ? Math.min(c.klimaKW, heatW / 1000 + 0.5) / c.cop : 0)
       genLoadShare = generatorLoadShare(outKW, site.generator.kva)
-      genRunH += stepH; genLoadSum += genLoadShare * stepH; fuelL += fuelLph(r.generatorKW, outKW) * stepH
+      genRunH += stepH; genLoadSum += genLoadShare * stepH; if (genLoadShare < GENERATOR.minLoadShare) genLowLoadH += stepH; fuelL += fuelLph(r.generatorKW, outKW) * stepH
     } else if (gen === 'cooldown') {
       genRunH += stepH; fuelL += fuelLph(r.generatorKW, 0) * stepH
     }
@@ -292,7 +318,7 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   }
 
   return {
-    samples, events, overheatMin, siteDownMin, shedMin, genRunH, genStarts, fuelL,
+    samples, events, overheatMin, siteDownMin, shedMin, genRunH, genStarts, fuelL, genLowLoadH,
     genMeanLoadShare: genRunH > 0 ? genLoadSum / genRunH : 0,
     minSoc, maxCabinC, equivalentCycles: dischargeKWh / (capacityKWh * m.usableDoD), pvKWh, gridKWh,
   }
