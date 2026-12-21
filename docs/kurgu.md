@@ -25,7 +25,8 @@ Proje, bess-twin ve ges-twin ile aynı aileden:
 
 Öğrenme temasıyla ayrıştığı yerler:
 
-- 3B yerine **canlı 2D saha**: Hafif, iPad'de akıcı ve öğrenmek için okunaklı. Kablolar kaynağın renginde akar.
+- **Önce canlı 2D saha**: Hafif, iPad'de akıcı ve öğrenmek için okunaklı. Kablolar kaynağın renginde akar.
+- **3B yalnız hibrit saha için**: Güneşin açısı, gece ve gündüz, panelin kapladığı alan ve ekipmanın yan yana duruşu düz çizimde anlatılamıyor. 3B sahne 2D ile aynı durumu ve aynı akış listesini alır; ayrı sayfada durur ve three.js yalnız orada yüklenir.
 - **Roller:** saha teknisyeni, enerji mühendisi, NOC operatörü, planlama.
 - **Öğrenme aksanı:** turuncu (`--learn`). Ders, kavram ve ilerleme öğeleri bu rengi kullanır.
 
@@ -62,5 +63,5 @@ Keşif, Simülasyon, Kesinti senaryosu ve Kavramlar modları; üç saha şablonu
 ### 0.3 ve sonrası
 
 - İngilizce çeviriler.
-- Hibrit sahanın GES ve akü kısmını ges-twin ve bess-twin modellerine bağlamak.
+- Hibrit sahanın aküsünü bess-twin'in hücre modeline bağlamak (panel verimi ges-twin'den geliyor).
 - Saha akülerinin esneklik hizmeti (sanal santral) için kullanımını tartışan bir senaryo: yedek rezervi korunarak.

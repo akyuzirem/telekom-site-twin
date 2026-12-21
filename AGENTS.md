@@ -4,7 +4,7 @@ Bu dosya Codex, Claude ve benzeri ajanların bu depoda nasıl çalışacağını
 
 ## Proje
 
-Öğrenme odaklı, genel bir telekom saha enerji ikizi: Vue 3.5 + TypeScript, Vite 6. 3B sahne yoktur; saha SVG ile 2D çizilir. Testler Playwright test koşucusuyla yazılmış mantık testleridir, tarayıcı açmaz. Mimari ve araçlar bess-twin ile aynıdır; bir değişiklik iki projede de geçerli olmalıysa önce oradaki karşılığına bakın.
+Öğrenme odaklı, genel bir telekom saha enerji ikizi: Vue 3.5 + TypeScript, Vite 6. Saha SVG ile 2D çizilir; hibrit sahanın ayrıca three.js ile 3B sahnesi vardır. Testler Playwright test koşucusuyla yazılmış mantık testleridir, tarayıcı açmaz. Mimari ve araçlar bess-twin ile aynıdır; bir değişiklik iki projede de geçerli olmalıysa önce oradaki karşılığına bakın.
 
 ## Kontrol komutları
 
@@ -56,6 +56,14 @@ Depo sahibinin bilgisayarında Windows Smart App Control `biome.exe` dosyasını
 - Kabloların rengi onu besleyen kaynaktır: şebeke, jeneratör, akü, güneş (`--flow-*`). Yeni bir kaynak eklenirse aynı kuralı izleyin.
 - Ekipman tıklaması tek bir dinleyicidedir (`data-part`); yeni ekipman `data-part` ve `tabindex="0"` taşır ve `PartId` türüne eklenir.
 - Görsel değişiklikleri tarayıcıda açıp gözle kontrol edin (iPad yatay, 1180 × 820). Testler sahnenin görüntüsünü denetlemez.
+
+## 3B sahne (`src/layers/4-scene`)
+
+- Hangi kablonun aktığı, rengi ve kW'ı yalnız `flows.ts` içindedir. 2D ve 3B sahne bunu kullanır; sahnelerin içine ayrı akış mantığı yazmayın.
+- Konumlar, ölçüler ve kablo yolları metre cinsinden `layout3d.ts` içindedir ve testlidir (x doğu, y yukarı, z güney). `models3d.ts` ve `site3d.ts` sayıları oradan alır.
+- three.js'i yalnız `SiteScene3D.vue`, `site3d.ts`, `models3d.ts` ve `surfaces3d.ts` içe aktarır; katman index'i 3B bileşeni gecikmeli yükler. Testler bu dört dosyayı içe aktarmaz.
+- three.js sürümü ges-twin ve bess-twin ile aynı tutulur.
+- `src/layers/2-site/weeks-data.ts` elle değiştirilmez; `npx --yes tsx arastirma/haftalar.ts` yazar.
 
 ## Testler
 
