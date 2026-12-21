@@ -280,6 +280,36 @@ Bu çalışmanın etkisini artırmak için soruyu tek bir sahadan bir bölgeye v
 - **Gerekçe:** Günlerce süren kesintide akü yalnız ilk saatleri kurtarıyor; sınırlı jeneratör ve yakıtın değeri doğru sahaya gitmesine bağlı.
 - **Risk ve önlemi:** Bölge sentetik, parametreler temsilî. Gerçek saha haritası, abone yükü ve hub bağlarıyla kalibre edilmeli.
 
+## 16. Hibrit saha: güneş paneli, akü ve jeneratör birlikte
+
+Afet çalışması "asıl sorun yakıt" demişti. Bu adımda aynı soruya enerji tarafından baktık ve ilk kez üç ikizi birlikte kullandık: panel verimi ges-twin'den, akü yaşlanması bess-twin'den, saha telekom ikizinden. Güneş verisi PVGIS'in 2023 saatlik serisi (uydu ışınımı ve ERA5 sıcaklığı); Antalya, Kahramanmaraş ve Erzurum.
+
+**Ne yaptık?**
+- *ges-twin'de:* panelin DC verim hesabını santral simülasyonundan ayırıp dışa açtık (ges-twin PR #5), böylece telekom ikizi ölçülmüş ışınımla aynı kayıp zincirini kullanabildi.
+- *Telekom ikizinde:* bir yıllık saatlik hava girişi, birden çok kesinti ve şebekeden çekilen enerji eklendi.
+- *Üç düzeltme:* Yıllık koşular üç sadeleştirmeyi ortaya çıkardı, hepsini önce kırmızı testle düzelttik.
+  - Dolu akü fazla güneşi "yutuyordu".
+  - Kapanan saha güneşle geri açılmıyordu.
+  - Eşanjör fanları kışın da dönüp kabini donduruyordu.
+  Önceki sonuçlar yalnız binde birler düzeyinde değişti.
+- *Deneyler:*
+  - Şebekesiz sahada panel (0–12 kWp), akü (1–6 dizi), eğim (30° ve 55°) ve jeneratörün durma doluluğu (%90, %70, %50) değiştirildi.
+  - Şebekeye bağlı kırsal sahada panel ve şebeke enerjisi incelendi.
+  - Şebekesiz ve jeneratörsüz bir hafta koşturuldu: deprem haftası ve temmuz.
+
+**Ne bulduk?**
+- 6 kWp panel şebekesiz sahanın yakıtını %43–48 azaltıyor (yılda yaklaşık 6.600 L'den 3.400–3.700 L'ye).
+- Jeneratör aküyü %90'a doldurunca güneşe yer kalmıyor; durma noktasını %50'ye indirmek yakıtı %37–45 daha azaltıyor. Bu bir kontrol ayarı, yatırım istemiyor.
+- Büyük akü hem yakıtı hem kendi yaşlanmasını azaltıyor: 19,2 kWh LFP 8–10 yılda, 57,6 kWh 16–23 yılda %80'e iniyor.
+- Yalnız güneş ve akü yetmiyor: en büyük düzenle bile yılın %6–19'u kapalı. Jeneratör yedek olarak kalmalı.
+- Deprem haftasında 6 kWp panel Kahramanmaraş'ta sahanın hizmetini %4'ten %50–64'e çıkarıyor; geceleri değil, gündüzleri kurtarıyor.
+- Erzurum'da kışın kabin donunca LFP şarj olamıyor ve güneş işe yaramıyor (%4–9). Soğuk bölgede LFP'nin ısıtıcısı şart.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Şebekesiz ve zayıf şebekeli sahalara panel ekle, jeneratörün durma doluluğunu %50–70'e indir, LFP'yi soğuk bölgede ısıtıcılı seç.
+- **Gerekçe:** Panel ve kontrol ayarı birlikte yakıtı ve jeneratör saatini yarıdan fazla azaltıyor. Afette sahayı gündüzleri ayakta tutuyor.
+- **Risk ve önlemi:** Panel ve akü maliyeti hesaplanmadı; kar ve gölge yok. Geri ödeme için güncel fiyatlar ve sahada bir pilot gerekiyor.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
@@ -310,6 +340,9 @@ Bu çalışmanın etkisini artırmak için soruyu tek bir sahadan bir bölgeye v
 - UPS VRLA bloğu sabit güç tablosu: [yüksek akımlı 12 V UPS bloğu veri sayfası](https://csb-battery.com/wp-content/uploads/2026/03/CSB-Datasheet-HRL12540W-01312026.pdf) (1,67 V/hücre, 25 °C); ömür sonu payı 1,25: IEEE Std 485
 - LFP hücre modeli: bess-twin, `src/layers/3-calc/model.ts` (eşdeğer devre) ve `aging.ts`
 - İklim verisi: [NOAA ISD (AWS açık veri)](https://registry.opendata.aws/noaa-isd/)
+- Güneş ışınımı ve sıcaklık (hibrit saha): [PVGIS, AB Ortak Araştırma Merkezi](https://re.jrc.ec.europa.eu/pvg_tools/en/), saatlik seri 2023 (SARAH-3, ERA5)
+- Panel verimi: [ges-twin](https://github.com/akyuzirem/ges-twin), `src/layers/3-calc/series.ts` (`pvDcPerKwp`)
+- Motorin fiyatı: [Paratic, 8 Aralık 2026](https://paratic.com/motorine-5-72-tl-indirim-geldi-litre-fiyati-85-50-tlye-geriledi/)
 - Veri merkezi soğutma kesintisi:
   - P. Lin, S. Zhang, J. VanGilder, "Data Center Temperature Rise During a Cooling System Outage", Schneider Electric White Paper 179, Rev 0, 2013 ([PDF](https://www.sustainabilitymatters.net.au/content/sustainability/white-paper/data-centre-temperature-rise-during-a-cooling-system-outage-303657868/download)); örnek 1, Şekil 1, 4, 5 ve Tablo 2
   - M. I. Tradat ve diğerleri, "The Impact of Cold Aisle Containment Pressure Relief on IT Availability", 17th IEEE ITherm Conference, 2018 ([PDF](https://par.nsf.gov/servlets/purl/10074935))
