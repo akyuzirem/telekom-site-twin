@@ -641,12 +641,39 @@ Panelsiz sahanın 6.630 L'si yılda yaklaşık 570 bin TL; 12 kWp, 57,6 kWh ve %
 - **Gerekçe:** Panel ve kontrol ayarı birlikte yakıtı ve jeneratör saatini yarıdan fazla azaltıyor. Büyük akü hem yakıtı hem kendi yaşlanmasını azaltıyor. Afette sahayı gündüzleri ayakta tutuyor.
 - **Risk ve önlemi:** Panel ve akü maliyeti hesaba katılmadı; yalnız yakıt tasarrufu var. Geri ödeme için güncel teklif fiyatları gerekiyor. Kar, gölge ve hırsızlık hesaba katılmadı.
 
+### Jeneratörü dinlendiren kontrol
+
+Panel eklenince kesintide jeneratör öğlen neredeyse boşta dönüyor. Burada kırsal şebekeli sahada jeneratörü o saatlerde durduran bir kural denendi. [`jenerator_kontrol.ts`](jenerator_kontrol.ts), çıktı [`sonuc/jenerator_kontrol.json`](sonuc/jenerator_kontrol.json).
+
+**Kural (`genControl: 'sun'`).** Jeneratör üç koşul birlikte sağlanınca durur: akü %90 dolu, panelin gücü DC yükü karşılıyor, kabin klima ayarının en çok 2 K üstünde. İki durumda geri çağrılır: akü %50'ye inince ya da kabin 35 °C'ye çıkınca. Eşikler temsilî. 35 °C, cihazların normal sınırının (40 °C) 5 K altında.
+
+**Bir haftalık kesinti; 3 kW yük, 6 kWp panel, 2 dizi LFP, 15 kVA jeneratör. Kontrolsüz → kontrollü:**
+
+| Yer, ay | Klima: yakıt | kalkış | %30 altı yükte | Klima + DC eşanjör: yakıt | kalkış | %30 altı yükte |
+|---|---|---|---|---|---|---|
+| Antalya, şubat | 236 → 212 L (−%10) | 22 | 62 → 33 sa | 215 → 163 L (−%24) | 8 | 167 → 74 sa |
+| Antalya, temmuz | 226 → 211 L (−%7) | 22 | 91 → 72 sa | 226 → 211 L (−%7) | 22 | 91 → 72 sa |
+| Kahramanmaraş, şubat | 240 → 220 L (−%9) | 17 | 66 → 42 sa | 217 → 177 L (−%19) | 7 | 168 → 91 sa |
+| Kahramanmaraş, temmuz | 225 → 206 L (−%8) | 26 | 98 → 74 sa | 225 → 208 L (−%8) | 22 | 98 → 78 sa |
+| Erzurum, şubat | 255 → 240 L (−%6) | 10 | 60 → 41 sa | 230 → 209 L (−%9) | 4 | 168 → 128 sa |
+| Erzurum, temmuz | 225 → 204 L (−%9) | 24 | 91 → 66 sa | 221 → 180 L (−%19) | 16 | 113 → 67 sa |
+
+Bütün koşularda saha hiç düşmedi ve kabin en çok 35,3 °C oldu.
+
+1. **Yalnız klimalı kabinde kazanç küçük (%6–10).** Klima yalnız AC ile çalışıyor; jeneratör durunca o da duruyor. Jeneratör aküyü boşaltmadan, klima için geri dönüyor. Aküyü iki katına çıkarmak bu yüzden hiçbir şey değiştirmiyor.
+2. **DC eşanjör serin havada kazancı 1,5–2,5 katına çıkarıyor.** Kabini aküden beslenen fan soğutunca jeneratör gece aküye kadar dinlenebiliyor. Bu durumda büyük akü de işe yarıyor: Antalya, şubat, 4 dizide yakıt 215 → 150 L (−%30).
+3. **Sıcak haftada eşanjör yetmiyor.** Antalya ve Kahramanmaraş'ta temmuzda kazanç %7–8'de kalıyor; dışarısı zaten sıcak, kompresör gerekiyor.
+4. **Sıradan bir yılda etkisi az.** Bölgenin yıllık kesintileriyle (Antalya 20, Erzurum 21 kesinti) tasarruf yılda 7–9 L, bugünkü fiyatla 800 TL'nin altında. Kontrol, günlerce süren kesinti için anlamlı.
+5. **Düşük yükün bir nedeni de jeneratörün boyutu.** 15 kVA jeneratör, serin havada panel olmadan da çoğu saat %30'un altında kalıyor (Kahramanmaraş, şubat, DC eşanjörlü: 168 saatin hepsi).
+
+**Sınırlar:** Kalkışların aşınması ve kalkışta arıza ihtimali modelde yok; kalkış sayısı bu yüzden ayrıca veriliyor. Kural hava tahmini kullanmıyor. Güneşin doğrudan bir DC klimayı beslemesi denenmedi.
+
 ### Sınırlar
 
 - Tek yıl (2023), tek bir ışınım kaynağı (PVGIS SARAH-3).
 - PVGIS panel üstündeki karı hesaba katmıyor; Erzurum'un kış üretimi gerçekte daha düşük olabilir. Gölge de yok.
 - Panel modeli sade: ges-twin'in kayıp zinciri, sabit eğim, şarj kontrolörü sabit verimli.
-- Jeneratör kontrolü yalnız iki eşikle çalışıyor. Asgari çalışma süresi, hava tahmini ya da kalkış sayısının jeneratör aşınmasına etkisi yok.
+- Şebekesiz sahada jeneratör kontrolü yalnız iki eşikle çalışıyor. Asgari çalışma süresi, hava tahmini ya da kalkış sayısının jeneratör aşınmasına etkisi yok.
 - Şebekeye bağlı sahada akü günlük kullanılmıyor (yalnız kesintide). Fazla güneş şebekeye verilmiyor ve boşa gidiyor.
 - LFP ısıtıcısı modellenmedi. LFP yaşlanması bir yılın ortalama göreviyle hesaplandı; temsilci hücre bess-twin'in 280 Ah hücresi.
 - Maliyet: yalnız yakıt TL'ye çevrildi. Panel, akü, montaj ve bakım maliyeti yok.

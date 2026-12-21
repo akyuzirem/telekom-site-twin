@@ -322,12 +322,29 @@ Adım 16'nın sonuçları tabloydu. Aynı sahayı izleyebilmek için uygulamaya 
 **Sahnede ne görülüyor?**
 - *Şebekesiz, yaz (Kahramanmaraş, 6 kWp):* haftada 44 L yakıt; panelsiz 127 L.
 - *Şebekesiz, kış (Erzurum, 6 kWp):* 87 L; panelsiz 117 L. Panel kışın da işe yarıyor ama kazancı yaza göre çok daha küçük.
-- *12 saatlik kesinti (Antalya, temmuz):* yakıt 20 L'den 13 L'ye iniyor. Ama öğlen jeneratörün yükü %6'ya düşüyor; dizel için önerilen %30'un çok altında. Panel eklenen jeneratörlü sahada kontrolörün öğlen jeneratörü durdurup akü ve güneşle çalışması daha doğru olur; ikizin şebekeli sahasında bu kontrol yok.
+- *12 saatlik kesinti (Antalya, temmuz):* yakıt 20 L'den 13 L'ye iniyor. Ama öğlen jeneratörün yükü %6'ya düşüyor; dizel için önerilen %30'un çok altında. Panel eklenen jeneratörlü sahada kontrolörün öğlen jeneratörü durdurup akü ve güneşle çalışması daha doğru olur (bkz. adım 18).
 - *Deprem haftası:* hizmet %4'ten %55'e çıkıyor; saha gündüz açılıyor, gece kapanıyor.
 
 **Adım 16'ya iki düzeltme:** "En kötüsü kışın" cümlesi ölçülmemişti; ay ay hesaplandı ve sayılarıyla yazıldı. LFP modüllerinin ısıtıcısı hakkındaki kaynaksız cümle silindi.
 
 **Sınırlar:** Ölçüler ve yerleşim temsilî. Kablolar görünsün diye yerin üstünden gidiyor. Güneşin yeri basit formülle hesaplanıyor (zaman denklemi yok, en çok çeyrek saat fark). Kar ve gölge yok.
+
+## 18. Güneş taşırken jeneratörü dinlendiren kontrol
+
+Adım 17'de görüldü: panel eklenince kesintide öğlen jeneratörün yükü %6'ya düşüyor. Bu adımda jeneratörü o saatlerde durduran kontrol ikize eklendi ve ölçüldü. Ayrıntı ve tablo: [README, "Jeneratörü dinlendiren kontrol"](README.md#jeneratörü-dinlendiren-kontrol).
+
+**Kural:** Akü %90 dolu, güneş DC yükü karşılıyor ve kabin serinse jeneratör durur. Akü %50'ye inince ya da kabin 35 °C'ye çıkınca geri çağrılır.
+
+**Ne bulduk?**
+- Yalnız klimalı kabinde kazanç küçük: bir haftalık kesintide yakıt %6–10 azalıyor. Jeneratör durunca klima da duruyor, kabin ısınıyor ve jeneratör akü boşaldığı için değil klima için geri dönüyor.
+- Kabinde aküden beslenen eşanjör varsa serin havada kazanç 1,5–2,5 katına çıkıyor: Antalya'da şubatta %10 yerine %24.
+- Sıcak haftada (Antalya ve Kahramanmaraş, temmuz) eşanjör yetmiyor, kazanç %7–8'de kalıyor.
+- Yani çalışmanın ilk sorusu burada da geçerli: kesintide soğutmayı kim besliyorsa jeneratörün durup duramayacağını o belirliyor.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Panel eklenen jeneratörlü sahada jeneratörü dinlendiren kontrolü DC eşanjörle birlikte kur.
+- **Gerekçe:** Serin havada yakıtı %9–24 azaltıyor. Dizelin verimsiz düşük yükte çalıştığı süreyi de kısaltıyor.
+- **Risk ve önlemi:** Jeneratör daha sık kalkıyor ve her kalkış bir arıza ihtimali. Bu yüzden akünün yarısı yedekte tutuluyor.
 
 ## Kaynaklar
 
