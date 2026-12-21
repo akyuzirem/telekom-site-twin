@@ -439,13 +439,13 @@
           "bugun": 0.352,
           "lfp": 0.336,
           "yuk": 0.222,
-          "fan": 0.308,
-          "fan_yuk": 0.211
+          "fan": 0.305,
+          "fan_yuk": 0.206
         },
         "lfpNoGain": true,
         "comboCuts": true,
         "comboBest": true,
-        "ratio": 0.6
+        "ratio": 0.59
       },
       "oneAtATime": [
         {
@@ -457,8 +457,8 @@
             "bugun": 0.563,
             "lfp": 0.562,
             "yuk": 0.356,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.306,
+            "fan_yuk": 0.206
           },
           "lfpNoGain": true,
           "comboCuts": true,
@@ -474,13 +474,13 @@
             "bugun": 0.288,
             "lfp": 0.223,
             "yuk": 0.189,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.305,
+            "fan_yuk": 0.206
           },
           "lfpNoGain": false,
           "comboCuts": false,
           "comboBest": false,
-          "ratio": 0.73
+          "ratio": 0.71
         },
         {
           "param": "envelopeWPerK",
@@ -491,13 +491,13 @@
             "bugun": 0.443,
             "lfp": 0.444,
             "yuk": 0.289,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.306,
+            "fan_yuk": 0.207
           },
           "lfpNoGain": true,
           "comboCuts": true,
           "comboBest": true,
-          "ratio": 0.48
+          "ratio": 0.47
         },
         {
           "param": "envelopeWPerK",
@@ -508,13 +508,13 @@
             "bugun": 0.303,
             "lfp": 0.25,
             "yuk": 0.194,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.303,
+            "fan_yuk": 0.204
           },
           "lfpNoGain": false,
           "comboCuts": false,
           "comboBest": false,
-          "ratio": 0.7
+          "ratio": 0.67
         },
         {
           "param": "cabinHeatShare",
@@ -525,13 +525,13 @@
             "bugun": 0.294,
             "lfp": 0.239,
             "yuk": 0.192,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.302,
+            "fan_yuk": 0.203
           },
           "lfpNoGain": false,
           "comboCuts": false,
           "comboBest": false,
-          "ratio": 0.72
+          "ratio": 0.69
         },
         {
           "param": "cabinHeatShare",
@@ -542,8 +542,8 @@
             "bugun": 0.485,
             "lfp": 0.485,
             "yuk": 0.304,
-            "fan": 0.309,
-            "fan_yuk": 0.211
+            "fan": 0.308,
+            "fan_yuk": 0.208
           },
           "lfpNoGain": true,
           "comboCuts": true,
@@ -559,13 +559,13 @@
             "bugun": 0.189,
             "lfp": 0.159,
             "yuk": 0.098,
-            "fan": 0.178,
-            "fan_yuk": 0.104
+            "fan": 0.172,
+            "fan_yuk": 0.096
           },
           "lfpNoGain": false,
           "comboCuts": true,
-          "comboBest": false,
-          "ratio": 0.55
+          "comboBest": true,
+          "ratio": 0.51
         },
         {
           "param": "dcLoadKW",
@@ -576,8 +576,8 @@
             "bugun": 0.484,
             "lfp": 0.484,
             "yuk": 0.337,
-            "fan": 0.41,
-            "fan_yuk": 0.305
+            "fan": 0.408,
+            "fan_yuk": 0.303
           },
           "lfpNoGain": true,
           "comboCuts": false,
@@ -593,13 +593,13 @@
             "bugun": 0.399,
             "lfp": 0.36,
             "yuk": 0.286,
-            "fan": 0.4,
-            "fan_yuk": 0.298
+            "fan": 0.397,
+            "fan_yuk": 0.293
           },
           "lfpNoGain": false,
           "comboCuts": false,
           "comboBest": false,
-          "ratio": 0.75
+          "ratio": 0.73
         },
         {
           "param": "soh",
@@ -610,13 +610,13 @@
             "bugun": 0.342,
             "lfp": 0.331,
             "yuk": 0.202,
-            "fan": 0.27,
-            "fan_yuk": 0.177
+            "fan": 0.267,
+            "fan_yuk": 0.173
           },
           "lfpNoGain": true,
           "comboCuts": true,
           "comboBest": true,
-          "ratio": 0.52
+          "ratio": 0.51
         },
         {
           "param": "solarGainW",
@@ -627,13 +627,13 @@
             "bugun": 0.326,
             "lfp": 0.301,
             "yuk": 0.2,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.305,
+            "fan_yuk": 0.205
           },
           "lfpNoGain": true,
           "comboCuts": false,
           "comboBest": false,
-          "ratio": 0.65
+          "ratio": 0.63
         },
         {
           "param": "solarGainW",
@@ -644,13 +644,13 @@
             "bugun": 0.381,
             "lfp": 0.368,
             "yuk": 0.253,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.305,
+            "fan_yuk": 0.206
           },
           "lfpNoGain": true,
           "comboCuts": true,
           "comboBest": true,
-          "ratio": 0.55
+          "ratio": 0.54
         },
         {
           "param": "exchangerWPerK",
@@ -661,8 +661,8 @@
             "bugun": 0.352,
             "lfp": 0.336,
             "yuk": 0.222,
-            "fan": 0.31,
-            "fan_yuk": 0.211
+            "fan": 0.309,
+            "fan_yuk": 0.21
           },
           "lfpNoGain": true,
           "comboCuts": true,
@@ -678,13 +678,13 @@
             "bugun": 0.352,
             "lfp": 0.336,
             "yuk": 0.222,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.303,
+            "fan_yuk": 0.204
           },
           "lfpNoGain": true,
           "comboCuts": true,
           "comboBest": true,
-          "ratio": 0.6
+          "ratio": 0.58
         },
         {
           "param": "sheddableShare",
@@ -695,13 +695,13 @@
             "bugun": 0.361,
             "lfp": 0.341,
             "yuk": 0.297,
-            "fan": 0.32,
-            "fan_yuk": 0.273
+            "fan": 0.317,
+            "fan_yuk": 0.269
           },
           "lfpNoGain": true,
           "comboCuts": false,
           "comboBest": true,
-          "ratio": 0.76
+          "ratio": 0.75
         },
         {
           "param": "sheddableShare",
@@ -712,13 +712,13 @@
             "bugun": 0.338,
             "lfp": 0.327,
             "yuk": 0.142,
-            "fan": 0.29,
-            "fan_yuk": 0.143
+            "fan": 0.286,
+            "fan_yuk": 0.136
           },
           "lfpNoGain": true,
           "comboCuts": true,
-          "comboBest": false,
-          "ratio": 0.42
+          "comboBest": true,
+          "ratio": 0.4
         },
         {
           "param": "setpointC",
@@ -729,13 +729,13 @@
             "bugun": 0.327,
             "lfp": 0.304,
             "yuk": 0.21,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.305,
+            "fan_yuk": 0.206
           },
           "lfpNoGain": true,
           "comboCuts": false,
-          "comboBest": false,
-          "ratio": 0.64
+          "comboBest": true,
+          "ratio": 0.63
         },
         {
           "param": "setpointC",
@@ -746,13 +746,13 @@
             "bugun": 0.387,
             "lfp": 0.376,
             "yuk": 0.239,
-            "fan": 0.308,
-            "fan_yuk": 0.211
+            "fan": 0.305,
+            "fan_yuk": 0.206
           },
           "lfpNoGain": true,
           "comboCuts": true,
           "comboBest": true,
-          "ratio": 0.55
+          "ratio": 0.53
         },
         {
           "param": "weibullShape",
@@ -763,13 +763,13 @@
             "bugun": 0.297,
             "lfp": 0.286,
             "yuk": 0.208,
-            "fan": 0.266,
-            "fan_yuk": 0.2
+            "fan": 0.264,
+            "fan_yuk": 0.197
           },
           "lfpNoGain": true,
           "comboCuts": false,
           "comboBest": true,
-          "ratio": 0.67
+          "ratio": 0.66
         },
         {
           "param": "weibullShape",
@@ -780,24 +780,24 @@
             "bugun": 0.398,
             "lfp": 0.374,
             "yuk": 0.206,
-            "fan": 0.334,
-            "fan_yuk": 0.189
+            "fan": 0.33,
+            "fan_yuk": 0.182
           },
           "lfpNoGain": true,
           "comboCuts": true,
           "comboBest": true,
-          "ratio": 0.48
+          "ratio": 0.46
         }
       ],
       "monteCarlo": {
         "samples": 200,
         "lfpNoGain": 0.435,
-        "comboCuts": 0.445,
-        "comboBest": 0.46,
-        "ratioP05": 0.3,
-        "ratioMedian": 0.63,
-        "ratioP95": 0.88,
-        "ratioMax": 0.93
+        "comboCuts": 0.47,
+        "comboBest": 0.485,
+        "ratioP05": 0.29,
+        "ratioMedian": 0.61,
+        "ratioP95": 0.86,
+        "ratioMax": 0.91
       }
     }
   },

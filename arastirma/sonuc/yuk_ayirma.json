@@ -181,7 +181,7 @@
       "julyMedianFullH": 0,
       "julyHeatFirstShare": 0.008,
       "julyLossAnnounced": 0.211,
-      "yearLossAnnounced": 0.211
+      "yearLossAnnounced": 0.21
     },
     {
       "station": "Erzurum",
@@ -221,7 +221,7 @@
       "julyMedianFullH": 3.4,
       "julyHeatFirstShare": 0,
       "julyLossAnnounced": 0.308,
-      "yearLossAnnounced": 0.308
+      "yearLossAnnounced": 0.305
     },
     {
       "station": "Erzurum",
@@ -231,7 +231,7 @@
       "julyMedianFullH": 3.4,
       "julyHeatFirstShare": 0,
       "julyLossAnnounced": 0.307,
-      "yearLossAnnounced": 0.307
+      "yearLossAnnounced": 0.305
     },
     {
       "station": "Erzurum",
@@ -241,7 +241,7 @@
       "julyMedianFullH": 0,
       "julyHeatFirstShare": 0,
       "julyLossAnnounced": 0.211,
-      "yearLossAnnounced": 0.211
+      "yearLossAnnounced": 0.206
     }
   ]
 }
