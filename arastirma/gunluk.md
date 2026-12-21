@@ -256,12 +256,38 @@ Veri merkezi çalışması fan ve pompaları UPS'e almayı önermişti. Bu adım
 - **Gerekçe:** Soğutmanın hareketli kısımları beslenmezse akü dakikaları salonu korumuyor. LFP'de 5'ten 10 dakikaya çıkmak neredeyse bedava, deponun suyu ise bu süreyi gerçekten kullanılabilir yapıyor.
 - **Risk ve önlemi:** VRLA tek bir ürünün tablosuna, LFP temsilî bir hücreye dayanıyor. Gerçek tasarımda seçilen ürünlerin veri sayfaları ve üretici boyutlandırma araçları kullanılmalı.
 
+## 15. Afet senaryosu: günlerce süren kesintide jeneratör ve yakıt
+
+Bu çalışmanın etkisini artırmak için soruyu tek bir sahadan bir bölgeye ve birkaç saatten bir haftaya büyüttük. 6 Şubat depremlerinde kabinler ısıdan değil enerjiden düşmüştü: şubattı, şebeke günlerce gelmedi, sorun jeneratör ve yakıttı.
+
+**Ne yaptık?**
+- *Saha modeli:* Her sahanın şebeke, sabit jeneratör, yakıt ve akü durumunu 3 dakikalık adımlarla izleyen bir model yazdık ([`disaster.ts`](../src/layers/3-calc/disaster.ts)). Hub düşünce arkasındaki sahalar da düşüyor. Önce 9 kırmızı test yazdık, sonra modeli.
+- *Akü süresi ikizden:* Her sahanın aküsünün kaç saat dayandığını ikizin simülasyonuyla, Kahramanmaraş'ın 6 Şubat 2023 sabahından sonraki gerçek sıcaklıklarıyla hesapladık. Ortanca 3,2 saat.
+- *Bölge:* Genel, rastgele üretilmiş 165 sahalık bir bölge; 20 farklı tohumla. Yıkılan sahalar, sabit jeneratörlü sahalar, yarı dolu depolar ve rastgele şebeke dönüşü var.
+- *Ekipler ve kurallar:* Ekip sayısı, mobil jeneratör sayısı ve gönderme kuralı (en yakın, ilk kararan, abone ağırlıklı) değiştirildi.
+- *Yakıt:* İlk sürümde ekipler sınırsız yakıt taşıyordu; depremdeki gerçek sorunun yakıt olduğu düşünülünce bu gerçekçi değildi. Bölgeye günlük gelen yakıtı sınırlayan bir seçenek ekledik (yine önce kırmızı test).
+- *Hazırlık:* Kesintiden önce yapılabilecekleri karşılaştırdık: yük ayırma, dolu depolar, iki kat akü, jeneratörleri önceden en kalabalık sahalara koymak, her sahaya sabit jeneratör.
+
+**Ne bulduk?**
+- Hiç müdahale olmazsa bölge bir haftada abone-saatinin yalnızca %49'una hizmet veriyor.
+- Belirleyici olan jeneratör sayısı: 4 ekiple 10 mobil jeneratör %62, 60 jeneratör %85. Her sahada sabit jeneratör %91.
+- Akü süresini iki katına çıkarmak bir haftalık kesintide 1 puan getiriyor. Yük ayırma 0,5–1 puan.
+- "En yakın sahaya git" en kötü kural. Önce kararacak ya da çok abone taşıyan sahaya gitmek aynı kaynakla 5–11 puan kazandırıyor; yakıt kıtken ve şebeke geç gelirken fark büyüyor.
+- Jeneratörleri önceden sahalara koymak yakıt bolken mobil kullanmaktan biraz kötü, yakıt kıtken biraz iyi.
+
+**Vaka çalışmasının diliyle:**
+- **Karar:** Afet planında önce jeneratör sayısı ve yakıt lojistiği; ekip gönderme sırası "önce kararacak ve çok abone taşıyan saha" kuralıyla.
+- **Gerekçe:** Günlerce süren kesintide akü yalnız ilk saatleri kurtarıyor; sınırlı jeneratör ve yakıtın değeri doğru sahaya gitmesine bağlı.
+- **Risk ve önlemi:** Bölge sentetik, parametreler temsilî. Gerçek saha haritası, abone yükü ve hub bağlarıyla kalibre edilmeli.
+
 ## Kaynaklar
 
 - Deprem ve iletişim:
   - [NTV](https://www.ntv.com.tr/ntvpara/deprem-sonrasinda-telefonlar-neden-cekmedi-ne-yapilmali,NExp896NmkeRhDqYv2V6FA)
   - [Sözcü, BTK Başkanı](https://www.sozcu.com.tr/btk-baskani-asil-problem-elektrik-kesintisi-akaryakit-ve-hava-kosullariydi-wp7636135)
   - [Paratic](https://paratic.com/deprem-bolgesindeki-2451-baz-istasyonu-calismiyor/)
+  - [Türk İnternet, BTK soruşturması](https://turk-internet.com/btk-operatorlere-6-subat-depremi-icin-sorusturma-acti/)
+  - [Webtekno, BTK açıklaması](https://www.webtekno.com/btk-baz-istasyonlari-sorunun-kucuk-kismi-h133349.html)
 - Uptime Institute kesinti analizleri:
   - [2025 basın bülteni](https://www.businesswire.com/news/home/20250506733553/en/Uptime-Announces-Annual-Outage-Analysis-Report-2025)
   - [2026 özeti, The Register](https://www.theregister.com/a/5239951)
