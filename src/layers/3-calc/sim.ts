@@ -36,6 +36,15 @@ export type Scenario = {
   shedOn: 'lvd' | 'outage' | 'heat'
   /** Simulation step, seconds. */
   stepS: number
+  /** Measured weather, one value per hour from the start of the run, for runs of days or a year. Air temperature, °C
+   * (replaces `outsideAt`); light on the cabin and the array as a share of 1000 W/m² (replaces the built-in daylight
+   * curve for the cabin's solar gain); DC output of the PV array per kWp, kW (replaces the built-in curve and its
+   * derating). Past the end of a list its last value holds. */
+  outsideByHour?: number[]
+  sunByHour?: number[]
+  pvPerKWpByHour?: number[]
+  /** More grid outages, minutes from the start, on top of `outage`. */
+  outages?: { startMin: number; durationMin: number }[]
 }
 
 export const DEFAULT_SCENARIO: Scenario = {
@@ -57,6 +66,8 @@ export type SimResult = {
   overheatMin: number | null
   siteDownMin: number | null; shedMin: number | null; genRunH: number; genStarts: number; fuelL: number; genMeanLoadShare: number
   minSoc: number; maxCabinC: number; equivalentCycles: number; pvKWh: number
+  /** Energy taken from the grid: the rectifier's input and the compressor, kWh. */
+  gridKWh: number
 }
 
 /** Thermal mass of the cabin with its equipment and batteries, J/K (representative). */
@@ -64,12 +75,21 @@ const CABIN_HEAT_CAPACITY = 600_000
 /** The first low voltage disconnect sheds the non-critical load this far (as a share of the usable range) above the
  * final disconnect. */
 const SHED_SHARE = 0.15
+/** After the final disconnect, a site without AC comes back once its battery (charged by the sun) is this far above
+ * the first disconnect, as a share of the usable range: the disconnect's reconnect voltage (representative). */
+const RECONNECT_SHARE = 0.1
+/** The heat exchanger's thermostat stops its fans below this cabin temperature, so the equipment's own heat keeps the
+ * cabin (and the battery) warm in winter, °C (representative). */
+const EXCHANGER_STOP_C = 15
 /** Resting voltage of a full string above its nominal voltage, V (representative). */
 const REST_ABOVE_NOMINAL_V = 2.4
 /** How hard the cooler's thermostat pulls the cabin back to its setpoint, W per kelvin of error (representative). */
 const THERMOSTAT_W_PER_K = 400
 /** Hours of daylight output of a PV array: a sine from 06:00 to 18:00. */
 const sun = (hour: number) => Math.max(0, Math.sin((Math.PI * (hour - 6)) / 12))
+/** Share of the array's nameplate the built-in curve delivers at full sun (heat, wiring, dirt). */
+const PV_DERATE = 0.8
+const hourly = (list: number[], hourOfRun: number) => list[Math.min(list.length - 1, Math.floor(hourOfRun))]
 
 export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   const sc: Scenario = { ...DEFAULT_SCENARIO, ...input }
@@ -90,8 +110,13 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
 
   let soc = Math.min(1, Math.max(socMin, sc.startSoc))
   // The cabin starts where its cooling holds it before anything happens.
-  const startOutsideC = sc.outsideAt(sc.startHour)
-  const startHeatW = site.dcLoadKW * site.cabinHeatShare * 1000 * 1.06 + site.solarGainW * sun(sc.startHour)
+  const outsideAt = (hour: number, hourOfRun: number) => (sc.outsideByHour?.length ? hourly(sc.outsideByHour, hourOfRun) : sc.outsideAt(hour))
+  const sunAt = (hour: number, hourOfRun: number) => (sc.sunByHour?.length ? hourly(sc.sunByHour, hourOfRun) : sun(hour))
+  const pvPerKWpAt = (hour: number, hourOfRun: number) =>
+    sc.pvPerKWpByHour?.length ? hourly(sc.pvPerKWpByHour, hourOfRun) : PV_DERATE * sun(hour)
+  const outages = [...(sc.outage ? [sc.outage] : []), ...(sc.outages ?? [])]
+  const startOutsideC = outsideAt(sc.startHour, 0)
+  const startHeatW = site.dcLoadKW * site.cabinHeatShare * 1000 * 1.06 + site.solarGainW * sunAt(sc.startHour, 0)
   let cabinC = cooling(site, startHeatW, startOutsideC, site.gridConnected).cabinC
   let source: Source = site.gridConnected ? 'grid' : 'battery'
   let gen: GenState = 'off'
@@ -109,9 +134,11 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   let genLoadSum = 0
   let dischargeKWh = 0
   let pvKWh = 0
+  let gridKWh = 0
   let minSoc = soc
   let maxCabinC = cabinC
   let klimaOn = false
+  let fansOn = exchanger > 0
   const samples: Sample[] = []
   const events: SimEvent[] = []
   const note = (min: number, kind: SimEvent['kind'], text: string) => events.push({ min, kind, text })
@@ -119,8 +146,9 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   for (let i = 0; i <= steps; i++) {
     const min = (i * sc.stepS) / 60
     const hour = (sc.startHour + min / 60) % 24
-    const outsideC = sc.outsideAt(hour)
-    const inOutage = sc.outage !== null && min >= sc.outage.startMin && min < sc.outage.startMin + sc.outage.durationMin
+    const hourOfRun = min / 60
+    const outsideC = outsideAt(hour, hourOfRun)
+    const inOutage = outages.some((o) => min >= o.startMin && min < o.startMin + o.durationMin)
     const gridOn = site.gridConnected && !inOutage
 
     // Grid and ATS timers.
@@ -166,9 +194,9 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
     source = !siteUp ? 'none' : genSupplies ? 'gen' : site.gridConnected && gridOn ? 'grid' : 'battery'
 
     // DC side: load, sun, battery.
-    const fansKW = exchanger > 0 && siteUp ? c.fanKW : 0
+    const fansKW = fansOn && siteUp ? c.fanKW : 0
     const loadKW = siteUp ? site.dcLoadKW * (shed ? 1 - site.sheddableShare : 1) + fansKW : 0
-    const pvKW = site.pvKWp * 0.8 * sun(hour)
+    const pvKW = site.pvKWp * pvPerKWpAt(hour, hourOfRun)
     let batteryKW = 0
     let rectDcKW = 0
     if (acOn) {
@@ -185,7 +213,12 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
       rectDcKW = Math.max(0, loadKW + batteryKW - pvKW)
     } else {
       batteryKW = pvKW - loadKW
-      if (batteryKW > 0) batteryKW = Math.min(batteryKW, chargeLimitKW)
+      if (batteryKW > 0) {
+        // Sun beyond the load charges the battery as far as it takes it; the rest is lost.
+        const taper = soc > 0.9 ? Math.max(0, (1 - soc) / 0.1) : 1
+        const cold = m.minChargeC !== null && cabinC < m.minChargeC
+        batteryKW = soc >= 0.999 || cold ? 0 : Math.min(batteryKW, chargeLimitKW * taper)
+      }
     }
     if (batteryKW >= 0) soc += (batteryKW * stepH * oneWay) / capacityKWh
     else { soc += (batteryKW * stepH) / oneWay / capacityKWh; dischargeKWh += -batteryKW * stepH }
@@ -205,12 +238,17 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
       note(min, 'site', 'LVD-2: akü sınıra indi, saha servis dışı kaldı.')
     }
     if (acOn && !siteUp) { siteUp = true; note(min, 'site', 'Güç geri geldi, saha yeniden açıldı.') }
-    if (acOn && shed && soc > shedSoc + 0.05) { shed = false; note(min, 'battery', 'Kritik olmayan yükler geri bağlandı.') }
+    if (!acOn && !siteUp && soc >= shedSoc + RECONNECT_SHARE * m.usableDoD) {
+      siteUp = true
+      note(min, 'site', 'Akü güneşle toparlandı: LVD yükü geri bağladı, saha yeniden açıldı.')
+    }
+    const recovered = acOn ? soc > shedSoc + 0.05 : sc.shedOn === 'lvd' && siteUp && soc >= shedSoc + RECONNECT_SHARE * m.usableDoD
+    if (shed && recovered) { shed = false; note(min, 'battery', 'Kritik olmayan yükler geri bağlandı.') }
 
     // Cabin heat balance.
     const effNow = rectifierEfficiency(rectDcKW / installedKW)
     const rectLossKW = acOn ? inputKW(rectDcKW, effNow) - rectDcKW : 0
-    const solarW = site.solarGainW * sun(hour)
+    const solarW = site.solarGainW * sunAt(hour, hourOfRun)
     const heatW = (siteUp ? site.dcLoadKW * (shed ? 1 - site.sheddableShare : 1) * site.cabinHeatShare * 1000 : 0) + rectLossKW * 1000 + solarW
     const canKlima = c.type !== 'esanjor' && c.klimaKW > 0 && acOn
     const freeFitsC = outsideC + heatW / (exchanger + envelope)
@@ -219,7 +257,8 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
       if (!wantKlima && klimaOn && !acOn) note(min, 'cooling', 'Klima durdu: AC yok. Kabin ısınmaya başladı.')
       klimaOn = wantKlima
     }
-    const exchangerOn = exchanger > 0 && siteUp && !(klimaOn && c.type === 'hibrit')
+    const exchangerOn = exchanger > 0 && siteUp && !(klimaOn && c.type === 'hibrit') && cabinC > EXCHANGER_STOP_C
+    fansOn = exchangerOn
     let removedW = envelope * (cabinC - outsideC) + (exchangerOn ? exchanger * Math.max(0, cabinC - outsideC) : 0)
     if (klimaOn) removedW += Math.min(c.klimaKW * 1000, Math.max(0, heatW - envelope * (cabinC - outsideC)) + THERMOSTAT_W_PER_K * (cabinC - c.setpointC + 0.5))
     cabinC += ((heatW - removedW) * sc.stepS) / heatCapacity
@@ -227,6 +266,9 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
       overheatMin = min
       note(min, 'cooling', `Kabin ${EQUIPMENT_AIR_C.exceptionalHigh} °C'yi aştı: cihazların istisnai sınırı (ETSI sınıf 3.1).`)
     }
+
+    // Grid energy: the rectifier's input and the compressor while the grid carries the site.
+    if (acOn && !genSupplies) gridKWh += (inputKW(rectDcKW, effNow) + (klimaOn ? Math.min(c.klimaKW, heatW / 1000 + 0.5) / c.cop : 0)) * stepH
 
     // Generator bookkeeping.
     let genLoadShare = 0
@@ -252,7 +294,7 @@ export function simulate(site: Site, input: Partial<Scenario> = {}): SimResult {
   return {
     samples, events, overheatMin, siteDownMin, shedMin, genRunH, genStarts, fuelL,
     genMeanLoadShare: genRunH > 0 ? genLoadSum / genRunH : 0,
-    minSoc, maxCabinC, equivalentCycles: dischargeKWh / (capacityKWh * m.usableDoD), pvKWh,
+    minSoc, maxCabinC, equivalentCycles: dischargeKWh / (capacityKWh * m.usableDoD), pvKWh, gridKWh,
   }
 }
 
